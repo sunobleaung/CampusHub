@@ -12,8 +12,9 @@ Our contract should have
 
 
 **Signatories**
--Lorenz J Hunter
--Rokin Hasan Prottoy
--
--
+
+- Lorenz J Hunter
+- Rokin Hasan Prottoy
+- Su Noble Aung
+- 
 
