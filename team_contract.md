@@ -16,6 +16,8 @@ Our contract should have
 
 ### Contact Info
 - Member 1: Su Noble Aung | (832)886-7437 | saung@iwu.edu
+- Member 2: Lorenz Hunter | (708) 501-2968 | lhunter1@iwu.edu
+- Member 3: Name | Phone | Email
 - Member 2: Name | Phone | Email
 - Member 3: Rokin Prottoy | 309-750-4334 | rprottoy@iwu.edu
 
@@ -62,6 +64,10 @@ If a member is not meeting expectations:
 ### Schedules
 - Availability:
   - Su Noble Aung: 
+  - Lorenz:
+        Every day
+            1pm-6pm, 7pm-12am
+  - Member
   - Member
   - Rokin Prottoy: Weekends any time. Weekdays after 9 pm | Tue,Thu: 12-3 pm | Mon, Wed, Fri: 1-3 pm
   - Member
@@ -69,8 +75,27 @@ If a member is not meeting expectations:
 ***
 **Signatories**
 
-- Lorenz J Hunter
+- Lorenz Joseph Hunter
 - Rokin Hasan Prottoy
 - Su Noble Aung
 - 
+
+### Section 4: Peer Evaluations 
+    
+   # By signing this contract, the signatories consent to
+
+    -Visiting weekly virtual meetings, which take place every Friday at 9:30PM for 30 minutes to learn from performance in the past week
+    and reflect on our work practices.
+
+   # By signing this contract, the signatories acknowledge that
+
+    -Lorenz H will evaluate the commit history of each contributor every week; 
+    -Lorenz H will use said evaluation to determine if any have failed to give quality standards and meet deadlines of the project;
+    -Lorenz H will create a markdown file, named "crimes.md", which contains a log of all those which have failed to meet said goals,
+        and add the names of those who have been judged to give insufficient effort in association with the task they failed to do;
+
+   # and the signatories acknowledge that the punishment for insufficuent effort is that
+
+    -Lorenz H will email Dr. Sheese to tell him, 7 days in advance of the deadline, that this file exists
+        and thus limits the blame for any failures in the finished project to a certain subset of contributors.
 
