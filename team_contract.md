@@ -1,18 +1,18 @@
-Our contract should have
+# CampusHub Project Contract
 
-**Expectactions the group has for each team member:**
--
--
--
+## A. Team Structure and Roles
 
-**what processes to follow if a team member hasn't met their obligations.**
--
--
--
+## B. Guiding Principles & Purposes
 
+## Team Procedures
 
-**Signatories**
+## D. Personal Accountability & Conflict
 
+## E. Peer Evaluation & Consequences
+
+*** 
+
+### Signatories
 - Lorenz J Hunter
 - Rokin Hasan Prottoy
 - Su Noble Aung
