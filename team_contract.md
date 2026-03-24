@@ -1,4 +1,4 @@
-# Team Project Contract
+# CampusHub Project Contract
 
 ## Section 1: Preliminary Information Exchange
 
