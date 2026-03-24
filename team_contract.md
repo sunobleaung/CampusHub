@@ -1,15 +1,3 @@
-Our contract should have
-
-**Expectations the group has for each team member:**
--
--
--
-
-**what processes to follow if a team member hasn't met their obligations.**
--
--
--
-
 # Team Project Contract
 
 ## Section 1: Preliminary Information Exchange
@@ -17,9 +5,16 @@ Our contract should have
 ### Contact Info
 - Member 1: Su Noble Aung | (832)886-7437 | saung@iwu.edu
 - Member 2: Lorenz Hunter | (708) 501-2968 | lhunter1@iwu.edu
-- Member 3: Name | Phone | Email
-- Member 2: Name | Phone | Email
 - Member 3: Rokin Prottoy | 309-750-4334 | rprottoy@iwu.edu
+
+### Schedules
+- Availability:
+  - Su Noble Aung: Free after 9pm weekends, Saturday after 7:30pm, Sunday before 8pm
+  - Lorenz:
+        Every day
+            1pm-6pm, 7pm-12am
+  - Rokin Prottoy: Weekends any time. Weekdays after 9 pm | Tue,Thu: 12-3 pm | Mon, Wed, Fri: 1-3 pm
+
 
 ## Section 2: Team Expectations
 
@@ -61,16 +56,6 @@ If a member is not meeting expectations:
   - Documentation of lack of contribution
   - Possible notification to the instructor
 
-### Schedules
-- Availability:
-  - Su Noble Aung: 
-  - Lorenz:
-        Every day
-            1pm-6pm, 7pm-12am
-  - Member
-  - Member
-  - Rokin Prottoy: Weekends any time. Weekdays after 9 pm | Tue,Thu: 12-3 pm | Mon, Wed, Fri: 1-3 pm
-  - Member
 
 ***
 **Signatories**
@@ -78,23 +63,23 @@ If a member is not meeting expectations:
 - Lorenz Joseph Hunter
 - Rokin Hasan Prottoy
 - Su Noble Aung
-- 
 
-### Section 4: Peer Evaluations 
+## Section 4: Peer Evaluations 
     
-   # By signing this contract, the signatories consent to
+### **By signing this contract, the signatories consent to**
 
-    -Visiting weekly virtual meetings, which take place every Friday at 9:30PM for 30 minutes to learn from performance in the past week
+
+    - Visiting weekly virtual meetings, which take place every Friday at 9:30PM for 30 minutes to learn from performance in the past week
     and reflect on our work practices.
 
-   # By signing this contract, the signatories acknowledge that
+### **By signing this contract, the signatories acknowledge that**
 
     -Lorenz H will evaluate the commit history of each contributor every week; 
     -Lorenz H will use said evaluation to determine if any have failed to give quality standards and meet deadlines of the project;
     -Lorenz H will create a markdown file, named "crimes.md", which contains a log of all those which have failed to meet said goals,
         and add the names of those who have been judged to give insufficient effort in association with the task they failed to do;
 
-   # and the signatories acknowledge that the punishment for insufficuent effort is that
+### **The signatories acknowledge that the punishment for insufficuent effort is that**
 
     -Lorenz H will email Dr. Sheese to tell him, 7 days in advance of the deadline, that this file exists
         and thus limits the blame for any failures in the finished project to a certain subset of contributors.
