@@ -1,4 +1,7 @@
-Our contract should have
+**Knowledge on avaiabilities**
+-Lorenz
+    -Availe 1pm-6pm every day of the week.
+
 
 **Expectactions the group has for each team member:**
 -
