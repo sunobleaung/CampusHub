@@ -1,15 +1,3 @@
-Our contract should have
-
-**Expectactions the group has for each team member:**
--
--
--
-
-**what processes to follow if a team member hasn't met their obligations.**
--
--
--
-
 # Team Project Contract
 
 ## Section 1: Preliminary Information Exchange
@@ -50,12 +38,84 @@ Our contract should have
 - Rokin will record meeting notes every Friday meeting.
 - Meeting notes will be uploaded to the GitHub repository after each meeting.
 - All team members are responsible for checking meeting notes and project updates.
+- Member 2: Lorenz Hunter | (708) 501-2968 | lhunter1@iwu.edu
+- Member 3: Rokin Prottoy | 309-750-4334 | rprottoy@iwu.edu
+
+### Schedules
+- Availability:
+  - Su Noble Aung: Free after 9pm weekends, Saturday after 7:30pm, Sunday before 8pm
+  - Lorenz:
+        Every day
+            1pm-6pm, 7pm-12am
+  - Rokin Prottoy: Weekends any time. Weekdays after 9 pm | Tue,Thu: 12-3 pm | Mon, Wed, Fri: 1-3 pm
+
+
+## Section 2: Team Expectations
+
+### Attendance & Participation
+- All members are expected to attend weekly team meetings.
+- At least one meeting will be held outside of class each week (Either physical or virtual).
+- Members must actively participate in discussions, planning, and decision-making. 
+- If a member cannot attend, they must notify the team at least **2 hours in advance**.
+
+### Punctuality
+- Members are expected to arrive/attend on time for meetings. 
+- Being more than **15 minutes late** without notice will be considered late.
+- Repeated lateness (more than twice) will be addressed by the team.
+
+### Responsibility & Deadlines
+- Each member is responsible for completing assigned tasks on time.
+- If a member anticipates missing a deadline, they must inform the team as early as possible.
+- Tasks should not be left incomplete without communication.
+
+### Mutual Support
+- If a team member asks for help, all other members are expected to make a reasonable effort to assist.
+- This includes explaining concepts, reviewing code, or helping troubleshoot issues.
+- Team success is a shared responsibility, not an individual effort.
+
+### Handling Underperformance
+
+If a member is not meeting expectations:
+
+#### Step 1: Informal Discussion
+- The team will address the issue respectfully and directly.
+
+#### Step 2: Warning & Adjustment
+- Clear expectations and deadlines will be restated.
+- Tasks may be reassigned if needed.
+
+#### Step 3: Escalation
+- Continued issues will result in:
+  - Reduced peer evaluation score
+  - Documentation of lack of contribution
+  - Possible notification to the instructor
+
 
 ***
 **Signatories**
 
-- Lorenz J Hunter
+- Lorenz Joseph Hunter
 - Rokin Hasan Prottoy
 - Su Noble Aung
 - Kevin Chacko
+
+## Section 4: Peer Evaluations 
+    
+### **By signing this contract, the signatories consent to**
+
+
+    - Visiting weekly virtual meetings, which take place every Friday at 9:30PM for 30 minutes to learn from performance in the past week
+    and reflect on our work practices.
+
+### **By signing this contract, the signatories acknowledge that**
+
+    -Lorenz H will evaluate the commit history of each contributor every week; 
+    -Lorenz H will use said evaluation to determine if any have failed to give quality standards and meet deadlines of the project;
+    -Lorenz H will create a markdown file, named "crimes.md", which contains a log of all those which have failed to meet said goals,
+        and add the names of those who have been judged to give insufficient effort in association with the task they failed to do;
+
+### **The signatories acknowledge that the punishment for insufficuent effort is that**
+
+    -Lorenz H will email Dr. Sheese to tell him, 7 days in advance of the deadline, that this file exists
+        and thus limits the blame for any failures in the finished project to a certain subset of contributors.
 
