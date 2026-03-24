@@ -1,18 +1,34 @@
-# CampusHub Project Contract
+Our contract should have
 
-## A. Team Structure and Roles
+**Expectactions the group has for each team member:**
+-
+-
+-
 
-## B. Guiding Principles & Purposes
+**what processes to follow if a team member hasn't met their obligations.**
+-
+-
+-
 
-## Team Procedures
+# Team Project Contract
 
-## D. Personal Accountability & Conflict
+## Section 1: Preliminary Information Exchange
 
-## E. Peer Evaluation & Consequences
+### Contact Info
+- Member 1: Su Noble Aung | (832)886-7437 | saung@iwu.edu
+- Member 2: Name | Phone | Email
+- Member 3: Name | Phone | Email
 
-*** 
+### Schedules
+- Availability:
+  - Su Noble Aung: 
+  - Member
+  - Member
+  - Member
 
-### Signatories
+***
+**Signatories**
+
 - Lorenz J Hunter
 - Rokin Hasan Prottoy
 - Su Noble Aung
