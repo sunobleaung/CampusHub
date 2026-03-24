@@ -83,15 +83,6 @@ If a member is not meeting expectations:
 - Meeting notes will be uploaded to the GitHub repository after each meeting.
 - All team members are responsible for checking meeting notes and project updates.
 
-
-***
-## **Signatories**
-
-- Lorenz Joseph Hunter
-- Rokin Hasan Prottoy
-- Su Noble Aung
-- Kevin Chacko
-
 ## Section 4: Peer Evaluations 
     
 ### **By signing this contract, the signatories consent to**
@@ -112,3 +103,11 @@ If a member is not meeting expectations:
     -Lorenz H will email Dr. Sheese to tell him, 7 days in advance of the deadline, that this file exists
         and thus limits the blame for any failures in the finished project to a certain subset of contributors.
 
+
+***
+## **Signatories**
+
+- Lorenz Joseph Hunter
+- Rokin Hasan Prottoy
+- Su Noble Aung
+- Kevin Chacko
