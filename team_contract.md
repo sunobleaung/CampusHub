@@ -1,4 +1,4 @@
-# Team Project Contract
+# CampusHub Project Contract
 
 ## Section 1: Preliminary Information Exchange
 
@@ -18,6 +18,12 @@
 
   - Kevin Chacko: Weekdays(9PM - 12AM); Weekends(1PM - 4PM, 8PM - 10PM)
 
+### Leaders
+Leaders will rotate weekly.
+1. Su Noble Aung
+2. Lorenz Hunter
+3. Rokin Hasan Prottoy
+4. Kevin Chacko
 ***
 
 ## Section 2: Team Expectations
@@ -60,6 +66,7 @@ If a member is not meeting expectations:
   - Documentation of lack of contribution
   - Possible notification to the instructor
 
+***
 ## Section 3: Team Procedures
 ### Meetings
 - We will meet once per week every Friday at 9:30PM.
@@ -83,6 +90,27 @@ If a member is not meeting expectations:
 - Meeting notes will be uploaded to the GitHub repository after each meeting.
 - All team members are responsible for checking meeting notes and project updates.
 
+***
+## Section 4: Peer Evaluations 
+    
+### **By signing this contract, the signatories consent to**
+
+
+- Visiting weekly virtual meetings, which take place every Friday at 9:30PM for 30 minutes to learn from performance in the past week
+    and reflect on our work practices.
+
+### **By signing this contract, the signatories acknowledge that**
+
+- We will evaluate the commit history of each contributor every week; 
+- We will use said evaluation to determine if any have failed to give quality standards and meet deadlines of the project;
+- We will create a markdown file, named "crimes.md", which contains a log of all those which have failed to meet said goals,
+        and add the names of those who have been judged to give insufficient effort in association with the task they failed to do;
+
+### **The signatories acknowledge that the punishment for insufficient effort is that**
+
+- We will email Dr. Sheese to tell him, 7 days in advance of the deadline, that this file exists
+        and thus limits the blame for any failures in the finished project to a certain subset of contributors.
+
 
 ***
 ## **Signatories**
@@ -90,6 +118,7 @@ If a member is not meeting expectations:
 - Lorenz Joseph Hunter
 - Rokin Hasan Prottoy
 - Su Noble Aung
+<<<<<<< HEAD
 - Kevin Chacko
 
 ## Section 4: Peer Evaluations 
@@ -140,4 +169,5 @@ If a member is not meeting expectations:
 
 The 'assignment page'
 https://illinoiswesleyan.instructure.com/courses/7861/pages/team-project-instructions-and-contract-template
+
 
