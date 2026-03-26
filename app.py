@@ -65,12 +65,12 @@ def close_db(error):
 
 
 @app.route('/')
-def show_entries():
+def main():
     db = get_db()
     db.execute('CREATE TABLE IF NOT EXISTS entries (title TEXT PRIMARY KEY, words TEXT NOT NULL);')
     cur = db.execute('select title, words from entries')
     entries = cur.fetchall()
-    return render_template('show_entries.html', entries=entries)
+    return render_template('main.html', entries=entries)
 
 
 @app.route('/add', methods=['POST'])
@@ -80,4 +80,4 @@ def add_entry():
                [request.form['title'], request.form['words']])
     db.commit()
     flash('New entry was successfully posted')
-    return redirect(url_for('show_entries'))
+    return redirect(url_for('main'))
