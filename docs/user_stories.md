@@ -1,110 +1,211 @@
-# Campus Hub – User Stories
+## *A Note.*
+    With regards to unit testing, we use the [Arrange, Act, Assert (AAA)](https://www.tftus.com/blog/what-is-unit-testing-in-software-testing) paradigm. Each user story has three test steps, and these correspond to the steps
+of the AAA paradign in that order.
 
-## User Stories
+    User stories that are deemed the most central to the experience of the most users (such as adding the main page) receive higher priority; niche uses and
+features that represent a small number of users have the least priority. Also, user stories which are both difficult to construct and are not central to the
+design concept would receive a low priority. On the other hand, simple user stories which reference the design concept will receive high priority.
 
-1.  
-As a student, I want to view a list of all upcoming campus events in one place, so that I can easily stay informed about what is happening around campus without checking multiple sources.
+    Estimates detail the predicted time of completion and the number of people expected to work on the assignment in question.
+    
 
-2.  
-As a student, I want to view detailed information for each event, including time, location, and description, so that I can decide whether the event fits my schedule and interests.
+# Finished User Stories 
+-----------------------
 
-3.  
-As a student, I want to filter events by category such as academic, cultural, or social, so that I can quickly find events that match my preferences.
+As a student, I'd want to create a new account or login to my account so that my information can be saved.
 
-4.  
-As a student, I want to search for events using keywords or event names, so that I can quickly locate a specific event without scrolling through the entire list.
+  - Priority: 1 
+  - Estimate: 2 days | 1 person 
+  - Confirmation:
 
-5.  
-As a student, I want to mark events as “interested” or “going,” so that I can keep track of which events I plan to attend and organize my schedule.
+    1. Arrange - Create the app.py. Create a function 'def login()'. Create 'print('In def login())'.
+    2. Act - Run 'flask run' in the CLI.
+    3. Assert - If the CLI reads 'In def login()', then return true. Otherwise, return false.
 
-6.  
-As a student, I want to receive personalized event recommendations based on my interests and past activity, so that I can discover relevant events I might otherwise miss.
+As a student, I'd want to view a list of all upcoming campus events in one place, so that I can easily stay informed about what is happening around campus without checking multiple sources.
 
-7.  
-As a student, I want to view a list of events I have marked or saved, so that I can easily revisit and manage my planned activities.
+  - Priority: 1 
+  - Estimate: 2 days | 1 person 
+  - Confirmation:
 
-8.  
-As an RSO member, I want to create and publish events with relevant details such as title, time, location, and category, so that students can find and attend our events.
+    1. Arrange - Create the function 'def main()'. Create 'print(f"Is there an events database? {entries==True}")'.
+    2. Act - Run 'flask run' in CLI.
+    3. Assert - If the CLI response reads 'Is there an events database? True', test returns true. Else returns false.
 
-9.  
-As an RSO member, I want to edit or delete events I have created, so that I can keep event information accurate and remove events if they are canceled or changed.
+As a student, I'd want to filter events by category such as academic, cultural, social, etc. so that I can quickly find events that match my preferences.
 
-10.  
-As a user, I want the system to validate event inputs and display events in a clear and organized format, so that the platform remains reliable, easy to use, and visually understandable.
-### Kevin Chacko
-- Student User Stories
-  - As a student, I want to create an account so that I can use the Campus Hub application.
-  - As a student, I want to log in to my account so that I can access my profile and events.
-  - As a student, I want to select my interests so that I can see events that match my interests.
-  - As a student, I want to browse campus events so that I can see what is happening on campus.
-  - As a student, I want to view event details so that I can learn more about the event.
-  - As a student, I want to RSVP to an event so that I can attend the event.
-  - As a student, I want to save events so that I can view them later. 
-  - As a student, I want to view my profile so that I can manage my interests and saved events.
+  - Priority: 1 
+  - Estimate: 2 days | 1 person
+  - Confirmation:
 
-- Organizer User Stories
-  - As an event organizer, I want to submit an event so that students can see and attend my event.
-  - As an event organizer, I want to add event details (time, location, category, description) so that students have all the information they need.
-  - As an event organizer, I want to edit or delete an event so that I can update event information if needed.
+    1. Arrange - Create index file 'main.html'. Create layout. Create form. (filter button)
+    2. Act - Run 'flask run' in CLI. Press filter button on main page.
+    3. Assert - If the filter button is a dropdown with selectable items, then test returns true. Otherwise, test return false.
 
-- System User Stories
-  - As a system, I want to store event and RSVP data so that the system can track event attendance.
-  - As a system, I want to personalize the event feed based on user interests so that users see relevant events.
+As a student, I'd want a ‘preferences’ section, where I can enter my preferences so that my events recommendations align with my interests.
 
-# Lorenz's Section
-1.	A user loads the site and makes an event using the ‘events’ tab on the main page. When they return to the main page, the event has been found.
-a.	As an RSO coordinator, I want to be able to let others know of RSO events so people can come to them.
-b.	In order to let others know of RSO events, we will make a tab on the main page called ‘events’ so that the user can make events that others can see.
-2.	A user attempts to see some events happening on campus. They login and see a list of them immediately on the main page.
-a.	As a university student, I want to be able to see all events on campus so I can know which to attend.
-b.	Given the user has logged in, when they reach the main page, then they automatically see a list of pages with events on them.
-3.	A user wants to find an event relevant to them within the list of events on the main page. They press the ‘filter’ button present on that page and it filters according to the preferences set in the ‘preferences’ tab.
-a.	As a university student, I want to be able to see events my friends will attend because I want to attend on-campus events with my friends.
-b.	Given the user has logged in, when they reach the main page, then they will press a button ‘filter’ which allows them to filter by preferences.
-4.	A user wants to change their preferences. They login, select the ‘preferences’ tab on the main page, and enter new preferences. Upon submission, they are taken back to the main page.
-a.	As a university student, I want to change my preferences for events so I only see events that I’d like to attend.
-b.	Given the user is at the main page, when they click on a ‘preferences’ tab, then they will enter preferences into a form and click ‘done’.
-5.	A user wants to change who the system thinks are their friends. They select the ‘friends’ tab on the main page and enter the names of their friends. They select the ‘done’ button and are redirected to the main page. 
-a.	As a university student, I want to let the system know who my friends are so it can be possible to know which events my friends are attending.
-b.	Given the user is at the main page, when they click on the ‘friends’ tab, then they will see a list of their friends, add or delete, then click ‘done’.
-6.	A user wants to let others know they will attend an event. They, in the main page, select the ‘Attend’ button on an event option.
-a.	As a university student, I want to socialize with friends to let them know of event plans.
-b.	Given the user has logged in, when they select the ‘attend’ button on any event, then the record will be added to the database and the button will be submitted.
-7.	A user wants to compare events that they have attended with events friends have attended to see if they have any that match. They select the ‘events’ button on the main page, then select ‘compare’. They have the option to select any two names, such as theirs and another friend’s, two friends, or themselves and all of their friends. They select ‘done’ and see the desired list.
-a.	As a university student, I want to filter events to better organize and locate events that matter.
-b.	Given the user has selected the ‘events’ button, when they select ‘compare’, then they get the option to filter with respect to comparisons like this.
-8.	A user wants privileges that only an administrator should have. This is to monitor the site for unsafe behavior. 
-a.	As a university faculty, I want to filter events according to whether they conform to campus policy to remove events that do not comply with university policy.
-b.	Given the user has logged in as university faculty, when they enter the main page, then they will see a tab ‘Admin’ which no other group can see.
-9.	A user wants privileges that only an RSO leader would have. This would include the ability to create and edit pages.
-a.	As a RSO manager, I want to have control over what is displayed on user pages to be able to tell users what the RSO events are about before they come to meetings.
-b.	Given the user has logged in as an RSO manager, when they enter the main page, then they see the ‘Edit Event’ tab which enables them, uniquely, to edit events they have posted.
-10.	A user, who is an RSO manager, wants to filter by events they are involved in. 
-a.	As an RSO manager, I want to have a special tab for managers only because it makes managing, creating, and editing my RSO’s feed much easier. 
-b.	Given the user has logged in as an RSO manager, when they enter the main screen, then they can filter within their own set of posts
-11.	 An RSO manager wants to edit the text present on their event pages using the RSO tab.
-a.	As an RSO manager, I want to edit my event page because I want the event to convey more information than its mere presence.
-b.	If the user is on the RSO tab, when they click on the button ‘edit text’ within a text form, then they will be able to edit from there without having to refresh the page.
+  - Priority: 2 
+  - Estimate: 1 day | 1 person
+  - Confirmation:
 
-# Noble
-As a student, I want to be able to see all the events happening on campus without searching through multiple platforms..
+    1. Arrange - Create index file 'main.html'. Create layout. Create form. (preferences tab)
+    2. Act - Run 'flask run' in CLI. Press preferences button on main page.
+    3. Assert - If the button brings us to a page that extends the main page, then test returns true. Otherwise, test returns flase.
+
+As a student, when I click on an event, I want to view detailed information for that event, including time, location, and description, so that I can decide whether the event fits my schedule and interests.
+
+  - Priority: 2  
+  - Estimate: 1 day | 1 person
+  - Confirmation:
+    
+    1. Arrange - Create index file 'main.html'. Create layout.
+    2. Act - Run 'flask run' in CLI. Click an event in the main page feed. 
+    3. Assert - If a page is loaded, without reloading the page, and this page shows us desired info, then test returns true. Otherwise, returns false.
 
 As a student, I want to be able to RSVP to an event with one click so that I can confirm my attendance and receive notifications.
 
-As an organizer, I want to submit new events in one place by filling out a form without me posting on multiple platforms.
+  - Priority: 2  
+  - Estimate: 1 day | 1 person
+  - Confirmation:
 
-As an organizer, I want to see a live RSVP count for my event so that I can prepare the right amount of food, chair, materials…etc
-
-As a student, I want to see how many people have RSVPed to an event so that I can gauge how popular or crowded it might be.
-
-As a student, I want to filter events by category so that I can quickly find the event that match my mood or schedule.
-
-As an organizer, I want students who have matching interests to automatically see my event in their feed so that I don't have to manually reach out to spread the word.
-
-As an organizer, I want to be able to display all necessary details of my event such as club name, location, and more in one place.
-
-As a student, I want to click on an event card to view its full details - date, time, location, organizer, and description - so that I can decide whether to attend.
+    1. Arrange - Create index file 'main.html'. Create layout. Create a form.
+    2. Act -. Run 'flask run' in CLI. Click the form.
+    3. Assert - If the form is a button, and upon clicking the button indicated the RSVP sent, then test returns true. Otherwise, returns false.
 
 As a student, I want to view a list of events I've RSVPed to on my profile so that I can keep track of my upcoming commitments.
 
-***
+  - Priority: 3 
+  - Estimate: 6 hours | 2 people
+  - Confirmation:
+
+    1. Arrange - Create index file 'profile.html'. Extend layout. Create form in 'main.html' with label 'preferences'.
+    2. Act - Run 'flask run' in CLI. Click preferences tab.
+    3. Assert - If the form in 'main.html' loads a page with a list of preferences, then test returns true. Otherwise, returns false.
+
+As an RSO manager, I want to create and publish events with relevant details such as title, time, location, and category, so that students can find and attend our events.
+
+  - Priority: 3 
+  - Estimate: 6 hours | 2 people
+  - Confirmation:
+
+    1. Arrange - Create index file 'management.html'. Create form in 'main.html' with label 'management'.
+    2. Act - Run 'flask run' in CLI. Click management form.
+    3. Assert - If the form is a button and loads a page with management options upon click, then test returns true. Otherwise, returns false.
+
+As an RSO manager, I want to edit the text present on our live event pages using the RSO tab, so that last minute changes can be made and notified to the RSVPd students
+
+  - Priority: 3 
+  - Estimate: 6 hours | 2 people
+  - Confirmation:
+
+    1. Arrange - Create index file 'management.html'. Create Jinja for-loop in this file. Create 'console.log(entries)'. Create function 'def management()'.
+    2. Act - Run 'flask run' in CLI. Go to browser and click 'inspect' and then 'console'. Then go to main page and click 'management'.
+    3. Assert - If the browser returns the contents of an array for 'console.log(entries)' and loads a new page upon clicking 'management', test returns true.
+            Otherwise, it returns false.
+
+As an RSO manager, I want to see a live RSVP count for my event so that I can prepare the right amount of food, chair, materials... etc
+
+  - Priority: 4 
+  - Estimate: 1 hour | 2 people
+  - Confirmation:
+
+
+    1. Arrange - Create index file 'management.html'. Create function 'def management()'.
+    2. Act - Run 'flask run' in CLI. Go to main page and click 'management'.
+    3. Assert - If a box with an RSVP count can be seen in the browser window, then return true. Otherwise, return false.
+
+As a university faculty, I want to filter events according to whether they conform to campus policy to remove events for that reason.
+
+  - Priority: 4 
+  - Estimate: 1 hour | 2 people
+  - Confirmation:
+
+    1. Arrange - Create index file 'faculty.html'. Create function 'def faculty()'.
+    2. Act - Run 'flask run' in CLI. Go to main page and click 'faculty'. Click the form labeled 'filter'.
+    3. Assert - If there exists a form named 'filter' on the browser window and this form is a dropdown with form-like options for filter, then this
+            test returns true. Otherwise, return false.
+
+As an RSO manager, I want to filter my main-page feed so that I can more easily control the events I'm involved in.
+
+  - Priority: 4 
+  - Estimate: 1 hour | 2 people
+  - Confirmation:
+
+    1. Arrange - Create index file 'management.html'. Create function 'def management()'.
+    2. Act - Run 'flask run' in CLI. Go to main page and click 'management'. Click the form labeled 'filter'.
+    3. Assert - If there exists a form named 'filter' on the browser window and this form is a dropdown with form-like options for filter, then this
+            test returns true. Otherwise, return false.
+
+As a student, I want send messages to friends so I can send important information about events to them.
+ 
+  - Priority: 4 
+  - Estimate: 2 days | 2 people
+  - Confirmation:
+
+    1. Arrange - Create file 'friends.html'. Create function 'def friends()'. In the index file, create a form labelled 'friends'.
+    2. Act - Run 'flask run' in CLI. Go to main page and click 'friends'. Click the form labeled 'filter'.
+    3. Assert - If there exists a form at the bottom of the browser window which accepts text, and upon submission of this form a slide is added
+        to the aside above with the text, then this test returns true. Otherwise, returns false.
+ 
+As a faculty member, I want to label events in such a way that university students can't change them so that I have control over filter results
+
+  - Priority: 4 
+  - Estimate: 3 days | 2 people
+  - Confirmation:
+
+    1. Arrange - Create index file 'faculty.html'. Create function 'def faculty()'. Create file 'faculty_preferences.html'. Create a form with
+        label 'Faculty Preferences'. Within 'def faculty', create 'db = get_db()'.
+    2. Act - Run 'flask run' in CLI. Go to main page and click 'faculty'. Click the form that reads 'Faculty preferences'. 
+    3. Assert - If there exists a form named 'faculty preferences' on the browser window, this form is a dropdown with form-like options,
+        this form contains a list of preferences, and submission of this form triggers a SQL query, then this test returns true. Otherwise, return false.
+
+
+### References
+--------------
+
+This file used AI (specifically, Google Search AI) to fetch answers. Here is a citation:
+
+###### Citation 1
+
+Company Name: Google (2026)
+Prompt Used: 
+
+  - "What is an 'test step' with respect to unit testing"
+
+Response:
+
+  - "In unit testing, a "test step" is an individual action or instruction within a test case that contributes to verifying a specific behavior or outcome
+  -  of a small, isolated unit of code ... Test steps are a core component of a well-structured test case and generally follow the "Arrange -, Act -, Assert -" pattern...".
+
+Websites Cited in AI Response (which were used here):
+
+[https://www.tftus.com/blog/what-is-unit-testing-in-software-testing]
+
+###### Citation 2
+
+Company Name: Google (2026)
+Prompt Used:
+
+  - "What is an 'estimate' with respect to unit testing"
+
+Response:
+
+  - "An estimate with respect to unit testing is a prediction of the time, effort, and resources required to write, maintain, and execute unit tests for a
+  - given piece of software code. It is an educated guess aimed at helping teams balance code quality with project deadlines, often including the creation of
+  - test scenarios, setup of test environments, and debugging."
+
+Websites Cited in AI Response (which were used here):
+
+###### Citation 3
+
+Company Name: Google (2026)
+Prompt Used:
+
+  - "How do I cite AI?"
+
+Response:
+
+  - "Citing AI-generated content (like ChatGPT or Gemini) requires identifying the AI tool as the author, the company as the publisher, and the prompt used,
+  - along with the date of generation. APA Style uses the format: Company Name. (Year). Title of Chat [Type of model/tool]. URL."
+
+Websites Cited in AI Response (which were used here):
