@@ -21,45 +21,87 @@ March 27, 2026
 
 ## Iteration Goal
 
-Creating a tree root directory, then create it's children. Each of these nodes represent an HTML file. We will create these HTML files.
-Creating the layout file.
-Creating app.py and adding routes to main areas.
+Set up the foundational structure of the application to support Priority 1 user stories. This includes creating the Flask app, defining routes, and building basic frontend templates.
 
-## Planned Task
-### 1. BACKEND: Routing and app.py (Lorenz)
+---
 
-- Creating app.py
-- Creating route for login
-Estimated: 48 hours
+## User Stories Included (Partial Progress – Priority 1)
 
-### 2. BACKEND and FRONTEND: Main route and tree roots (Noble)
-- Creating route for main
+- Login / account system (structure only)
+- View all events (basic page setup)
+- Filter events (UI only)
+
+---
+
+## Planned Tasks
+
+### 1. Backend: App Setup and Routing (Lorenz)
+
+- Create `app.py`
+- Initialize Flask app
+- Add basic routes:
+  - `/`
+  - `/login`
+
+Estimated: 10–12 hours
+
+---
+
+### 2. Backend + Structure (Su Noble Aung)
+
+- Connect routes to templates
+- Prepare structure for event data
+
+Estimated: 6–8 hours
+
+---
+
+### 3. Frontend: Base Templates (Kevin)
+
+- Create `layout.html`
+- Create `main.html`
+- Create `login.html`
+- Apply layout inheritance
+
+Estimated: 8–10 hours
+
+---
+
+### 4. Frontend: Page Structure (Rokin)
+
+- Add sections to `main.html`
+- Add placeholder event list
+- Add basic filter UI
+
 Estimated: 6 hours
 
-### 3. FRONTEND: Creating tree root and adding (Kevin)
-- Creating main.html
-- Adding layout structure
-Estimated: 20 hours
-
-### 4. FRONTEND: Adding children (Rokin)
-- Adding children branches to main.html
-Estimated: 6 hours
+---
 
 ## Key Metrics
-Total estimation: 65 hours
-Total task planned: 6
+
+- Total Estimated Hours: ~32–36 hours
+- Total Tasks Planned: 4
+
+---
 
 ## Assumptions
-- Team members have access to needed tools
-- No major blockers
-- Requirements for the CRUD app remain strong
 
-## Risk
-- Merge conflicts (Easily fixable)
-- Bug discovery
+- Focus is on structure, not full functionality
+- Database and full logic will be added later
+
+---
+
+## Risks
+
+- Merge conflicts during initial setup
+- Routing or template errors
 - Time constraints
 
+---
+
 ## Success Criteria
-- All CRUD criterias met
-- Interactions runs smoothly
-- At least 90% planned tasks finish by April 4.
+
+- Flask app runs successfully
+- Main page and login page load correctly
+- Layout template is applied
+- Basic UI for events and filter exists
