@@ -80,9 +80,12 @@ def close_db(error):
 @app.route('/', methods=["GET"])
 def login():
     # Create the database, get the username, and render the login page
-    ldb = get_db('LOGIN')
     return render_template('login.html')
-    user: str = request.args.get('username')
+
+@app.route('/security', methods=['POST'])
+def security():
+    ldb = get_db('LOGIN')
+    user: str = request.form['username']
     ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
 
     # Check to see if user/pass are in the database
@@ -95,21 +98,26 @@ def login():
 
     return render_template('main.html')
 
-@app.route('/create_account', methods=['POST'])
+@app.route('/create_account')
 def create_account():
+    return render_template('create_account.html')
+
+@app.route('/verify_account', methods=['POST'])
+def verify_account():
     user = request.form['username']
     password = request.form['password']
 
     # If these meet the requirements, they can be entered in the database
     if len(user) > 5 and len(password) > 5:
         ldb = get_db('LOGIN')
-        ldb.execute('INSERT INTO login (?, ?)', user, password)
+        ldb.execute('INSERT INTO login VALUES (?, ?)', [user, password])
     else:
         flash('Both password and username must be 5 chars long')
 
+    return redirect(url_for('login'))
+
 @app.route('/main')
 def main():
-
     db = get_db('DATABASE')
     db.execute('CREATE TABLE IF NOT EXISTS entries (title TEXT PRIMARY KEY, words TEXT NOT NULL);')
     cur = db.execute('select title, words from entries')
