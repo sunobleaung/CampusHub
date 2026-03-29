@@ -27,7 +27,7 @@ app.config.from_envvar('FLASKR_SETTINGS', silent=True)
 
 # Load the second database for login
 app.config.update(dict(
-    LOGIN_DB=os.path.join(app.root_path, 'login.db'),
+    LOGIN=os.path.join(app.root_path, 'login.db'),
     SECRET_KEY='login key',
 ))
 app.config.from_envvar('FLASKR_SETTINGS', silent=True)
@@ -47,7 +47,7 @@ def init_db():
     with app.open_resource('schema.sql', mode='r') as f:
         db.cursor().executescript(f.read())
     db.commit()
-    ldb = get_db('LOGIN_DB')
+    ldb = get_db('LOGIN')
     with app.open_resource('login.sql', mode='r') as f:
         ldb.cursor().executescript(f.read())
     ldb.commit()
@@ -80,16 +80,29 @@ def close_db(error):
 @app.route('/login', methods=["GET"])
 def login():
     user = request.args.get('username')
-    password = request.args.get('password')
 
-    ldb = get_db('LOGIN_DB')
-    cur = ldb.execute('SELECT username FROM logins WHERE username = (?)', user)
-    logins = cur.fetchall()
-    if user is '' or password is '':
-        flash("Please enter both username and password")
+    # Check to see if these are in the database
+    ldb = get_db('LOGIN')
+    u = ldb.execute('SELECT username FROM logins WHERE username = (?)', user)
+    p = ldb.execute('SELECT password FROM logins WHERE username = (?)', user)
+    check_u = u.fetchall()
+    check_p = p.fetchall()
+    if check_u is '' or check_p is '':
+        flash("Password or Username is Incorrect.")
 
-    
-    return render_template('login.html')
+    return redirect(url_for('main.html'))
+
+@app.route('/create_account', methods=['POST'])
+def create_account():
+    user = request.form['username']
+    password = request.form['password']
+
+    # If these meet the requirements, they can be entered in the database
+    if len(user) > 5 and len(password) > 5:
+        ldb = get_db('LOGIN')
+        ldb.execute('INSERT INTO logins (?, ?)', user, password)
+    else:
+        flash('Both password and username must be 5 chars long')
 
 @app.route('/')
 def main():
