@@ -56,6 +56,13 @@ def get_db():
         g.sqlite_db = connect_db()
     return g.sqlite_db
 
+def get_up_db():
+    """Opens a database connection for the login database. Does so
+    only if there is not one.
+    """
+    if not hasattr(g, 'sqlite_db'):
+        g.sqlite_db = connect_db()
+    return g.sqlite_db
 
 @app.teardown_appcontext
 def close_db(error):
@@ -63,6 +70,18 @@ def close_db(error):
     if hasattr(g, 'sqlite_db'):
         g.sqlite_db.close()
 
+@app.route('/login', methods=["GET"])
+def login():
+    user = request.args.get('username')
+    password = request.args.get('password')
+
+    up_db = get_up_db()
+    cur = db.execute('SELECT username FROM logins WHERE username = (?)', user)
+    if user is '' or password is '':
+        flash("Please enter both username and password")
+    elif u
+    
+    return render_template('login.html')
 
 @app.route('/')
 def main():
