@@ -25,20 +25,32 @@ app.config.update(dict(
 ))
 app.config.from_envvar('FLASKR_SETTINGS', silent=True)
 
+# Load the second database for login
+app.config.update(dict(
+    LOGIN_DB=os.path.join(app.root_path, 'login.db'),
+    SECRET_KEY='login key',
+))
+app.config.from_envvar('FLASKR_SETTINGS', silent=True)
 
-def connect_db():
+def connect_db(database: str):
     """Connects to the specific database."""
-    rv = sqlite3.connect(app.config['DATABASE'])
+    if database is '':
+        raise TypeError("A database connection was halted due to nonexistent argument")
+    rv = sqlite3.connect(app.config[database])
     rv.row_factory = sqlite3.Row
     return rv
 
 
 def init_db():
-    """Initializes the database."""
-    db = get_db()
+    """Initializes both databases"""
+    db = get_db('DATABASE')
     with app.open_resource('schema.sql', mode='r') as f:
         db.cursor().executescript(f.read())
     db.commit()
+    ldb = get_db('LOGIN_DB')
+    with app.open_resource('login.sql', mode='r') as f:
+        ldb.cursor().executescript(f.read())
+    ldb.commit()
 
 
 @app.cli.command('initdb')
@@ -48,21 +60,16 @@ def initdb_command():
     print('Initialized the database.')
 
 
-def get_db():
+def get_db(database: str):
     """Opens a new database connection if there is none yet for the
     current application context.
     """
+    if database is '':
+        raise TypeError("A database connection was halted because argument nonexistent.")
     if not hasattr(g, 'sqlite_db'):
-        g.sqlite_db = connect_db()
+        g.sqlite_db = connect_db(database)
     return g.sqlite_db
 
-def get_up_db():
-    """Opens a database connection for the login database. Does so
-    only if there is not one.
-    """
-    if not hasattr(g, 'sqlite_db'):
-        g.sqlite_db = connect_db()
-    return g.sqlite_db
 
 @app.teardown_appcontext
 def close_db(error):
@@ -75,17 +82,18 @@ def login():
     user = request.args.get('username')
     password = request.args.get('password')
 
-    up_db = get_up_db()
-    cur = db.execute('SELECT username FROM logins WHERE username = (?)', user)
+    ldb = get_db('LOGIN_DB')
+    cur = ldb.execute('SELECT username FROM logins WHERE username = (?)', user)
+    logins = cur.fetchall()
     if user is '' or password is '':
         flash("Please enter both username and password")
-    elif u
+
     
     return render_template('login.html')
 
 @app.route('/')
 def main():
-    db = get_db()
+    db = get_db('DATABASE')
     db.execute('CREATE TABLE IF NOT EXISTS entries (title TEXT PRIMARY KEY, words TEXT NOT NULL);')
     cur = db.execute('select title, words from entries')
     entries = cur.fetchall()
@@ -94,7 +102,7 @@ def main():
 
 @app.route('/add', methods=['POST'])
 def add_entry():
-    db = get_db()
+    db = get_db('DATABASE')
     db.execute('insert into entries (title, words) values (?, ?)',
                [request.form['title'], request.form['words']])
     db.commit()
