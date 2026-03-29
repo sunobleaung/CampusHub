@@ -34,7 +34,7 @@ app.config.from_envvar('FLASKR_SETTINGS', silent=True)
 
 def connect_db(database: str):
     """Connects to the specific database."""
-    if database is '':
+    if database == '':
         raise TypeError("A database connection was halted due to nonexistent argument")
     rv = sqlite3.connect(app.config[database])
     rv.row_factory = sqlite3.Row
@@ -64,7 +64,7 @@ def get_db(database: str):
     """Opens a new database connection if there is none yet for the
     current application context.
     """
-    if database is '':
+    if database == '':
         raise TypeError("A database connection was halted because argument nonexistent.")
     if not hasattr(g, 'sqlite_db'):
         g.sqlite_db = connect_db(database)
@@ -77,20 +77,23 @@ def close_db(error):
     if hasattr(g, 'sqlite_db'):
         g.sqlite_db.close()
 
-@app.route('/login', methods=["GET"])
+@app.route('/', methods=["GET"])
 def login():
-    user = request.args.get('username')
-
-    # Check to see if these are in the database
+    # Create the database, get the username, and render the login page
     ldb = get_db('LOGIN')
-    u = ldb.execute('SELECT username FROM logins WHERE username = (?)', user)
-    p = ldb.execute('SELECT password FROM logins WHERE username = (?)', user)
-    check_u = u.fetchall()
-    check_p = p.fetchall()
-    if check_u is '' or check_p is '':
+    return render_template('login.html')
+    user: str = request.args.get('username')
+    ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
+
+    # Check to see if user/pass are in the database
+    username = ldb.execute('SELECT username FROM login WHERE username = (?)', [user])
+    password = ldb.execute('SELECT password FROM login WHERE username = (?)', [user])
+    check_u = username.fetchall()
+    check_p = password.fetchall()
+    if check_u == '' or check_p == '':
         flash("Password or Username is Incorrect.")
 
-    return redirect(url_for('main.html'))
+    return render_template('main.html')
 
 @app.route('/create_account', methods=['POST'])
 def create_account():
@@ -100,12 +103,13 @@ def create_account():
     # If these meet the requirements, they can be entered in the database
     if len(user) > 5 and len(password) > 5:
         ldb = get_db('LOGIN')
-        ldb.execute('INSERT INTO logins (?, ?)', user, password)
+        ldb.execute('INSERT INTO login (?, ?)', user, password)
     else:
         flash('Both password and username must be 5 chars long')
 
-@app.route('/')
+@app.route('/main')
 def main():
+
     db = get_db('DATABASE')
     db.execute('CREATE TABLE IF NOT EXISTS entries (title TEXT PRIMARY KEY, words TEXT NOT NULL);')
     cur = db.execute('select title, words from entries')
