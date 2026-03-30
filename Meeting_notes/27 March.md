@@ -1,8 +1,8 @@
 # Team Meeting Notes
 
-**Date:** March 23, 2026  
-**Time:** 9:30 PM – 11:00 PM  
-**Location:** Discord
+**Date:** March 27, 2026  
+**Time:** 9:30 PM – 10300 PM  
+**Location:** Discord  
 
 **Attendees:**  
 - Su Noble Aung  
@@ -13,36 +13,38 @@
 ---
 
 ## Agenda
-- Finalize team project contract
-- Define expectations, policies, and responsibilities
-- Assign and complete contract sections
+- Work on iteration plans (all three weeks)
+- Assign responsibilities for upcoming tasks
+- Discuss GitHub workflow and issues
 
 ---
 
 ## Discussion Summary
 
-During this meeting, the team collaboratively worked through the full team contract in detail. Responsibilities were initially divided so that each member could contribute to different sections, but all sections were reviewed and refined together to ensure consistency and agreement across the entire document.
+During this meeting, the team focused on planning and refining the iteration plans for the project. All three iterations were drafted, reviewed, and edited collaboratively to ensure they aligned with the user stories, priorities, and realistic development progress.
 
-The team discussed and finalized key aspects including:
-- Expectations for attendance, punctuality, and participation
-- Communication standards and responsiveness
-- Task responsibility and meeting deadlines
-- Clear penalty policies for missed work or lack of contribution
-- A mutual support system where members assist each other when needed
-- Definition of lateness, including time thresholds and consequences
-- Division of labor based on individual strengths and skills
-- Meeting structure, including frequency, duration, and possible locations
-- Accountability measures such as regular check-ins and progress tracking
-- Conflict resolution process and escalation steps if needed
+The team carefully structured each iteration:
+- Iteration 1 focused on setting up the project structure and basic routing
+- Iteration 2 focused on implementing core functionality such as events, login, and RSVP
+- Iteration 3 focused on advanced features such as profiles, event management, and additional functionality
 
-The team ensured that all expectations were clearly defined to avoid ambiguity and to support smooth collaboration throughout the project.
+After finalizing the iteration plans, the team discussed task distribution for the upcoming week. Responsibilities were assigned based on each member’s strengths and availability. This included deciding:
+- Who will create and manage GitHub issues
+- Who will be responsible for implementing specific tasks
+- How work will be tracked and updated throughout the week
+
+The team also addressed several GitHub-related issues. This included:
+- Clarifying the workflow for creating branches and merging changes
+- Resolving minor confusion regarding commits and pushes
+- Discussing how to avoid merge conflicts and maintain a clean repository
+
+Overall, the team ensured that everyone had a clear understanding of their responsibilities and the development plan moving forward.
 
 ---
 
 ## Outcome
 
-- The full team contract was completed during this meeting.
-- All members reviewed and agreed on the final version of the contract.
-- The contract is ready to be added to the project repository.
-
----
+- All three iteration plans were completed and finalized.
+- Tasks for the upcoming week were assigned among team members.
+- GitHub workflow issues were discussed.
+- The team is prepared to begin implementation for Iteration 1.
