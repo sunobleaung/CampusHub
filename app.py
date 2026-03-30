@@ -25,20 +25,32 @@ app.config.update(dict(
 ))
 app.config.from_envvar('FLASKR_SETTINGS', silent=True)
 
+# Load the second database for login
+app.config.update(dict(
+    LOGIN=os.path.join(app.root_path, 'login.db'),
+    SECRET_KEY='login key',
+))
+app.config.from_envvar('FLASKR_SETTINGS', silent=True)
 
-def connect_db():
+def connect_db(database: str):
     """Connects to the specific database."""
-    rv = sqlite3.connect(app.config['DATABASE'])
+    if database == '':
+        raise TypeError("A database connection was halted due to nonexistent argument")
+    rv = sqlite3.connect(app.config[database])
     rv.row_factory = sqlite3.Row
     return rv
 
 
 def init_db():
-    """Initializes the database."""
-    db = get_db()
+    """Initializes both databases"""
+    db = get_db('DATABASE')
     with app.open_resource('schema.sql', mode='r') as f:
         db.cursor().executescript(f.read())
     db.commit()
+    ldb = get_db('LOGIN')
+    with app.open_resource('login.sql', mode='r') as f:
+        ldb.cursor().executescript(f.read())
+    ldb.commit()
 
 
 @app.cli.command('initdb')
@@ -48,12 +60,14 @@ def initdb_command():
     print('Initialized the database.')
 
 
-def get_db():
+def get_db(database: str):
     """Opens a new database connection if there is none yet for the
     current application context.
     """
+    if database == '':
+        raise TypeError("A database connection was halted because argument nonexistent.")
     if not hasattr(g, 'sqlite_db'):
-        g.sqlite_db = connect_db()
+        g.sqlite_db = connect_db(database)
     return g.sqlite_db
 
 
@@ -63,10 +77,48 @@ def close_db(error):
     if hasattr(g, 'sqlite_db'):
         g.sqlite_db.close()
 
+@app.route('/', methods=["GET"])
+def login():
+    # Create the database, get the username, and render the login page
+    return render_template('login.html')
 
-@app.route('/')
+@app.route('/security', methods=['POST'])
+def security():
+    ldb = get_db('LOGIN')
+    user: str = request.form['username']
+    ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
+
+    # Check to see if user/pass are in the database
+    username = ldb.execute('SELECT username FROM login WHERE username = (?)', [user])
+    password = ldb.execute('SELECT password FROM login WHERE username = (?)', [user])
+    check_u = username.fetchall()
+    check_p = password.fetchall()
+    if check_u == '' or check_p == '':
+        flash("Password or Username is Incorrect.")
+
+    return render_template('main.html')
+
+@app.route('/create_account')
+def create_account():
+    return render_template('create_account.html')
+
+@app.route('/verify_account', methods=['POST'])
+def verify_account():
+    user = request.form['username']
+    password = request.form['password']
+
+    # If these meet the requirements, they can be entered in the database
+    if len(user) > 5 and len(password) > 5:
+        ldb = get_db('LOGIN')
+        ldb.execute('INSERT INTO login VALUES (?, ?)', [user, password])
+    else:
+        flash('Both password and username must be 5 chars long')
+
+    return redirect(url_for('login'))
+
+@app.route('/main')
 def main():
-    db = get_db()
+    db = get_db('DATABASE')
     db.execute('CREATE TABLE IF NOT EXISTS entries (title TEXT PRIMARY KEY, words TEXT NOT NULL);')
     cur = db.execute('select title, words from entries')
     entries = cur.fetchall()
@@ -75,7 +127,7 @@ def main():
 
 @app.route('/add', methods=['POST'])
 def add_entry():
-    db = get_db()
+    db = get_db('DATABASE')
     db.execute('insert into entries (title, words) values (?, ?)',
                [request.form['title'], request.form['words']])
     db.commit()
