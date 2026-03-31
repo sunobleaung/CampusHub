@@ -77,56 +77,34 @@ def close_db(error):
     if hasattr(g, 'sqlite_db'):
         g.sqlite_db.close()
 
-@app.route('/', methods=['GET'])
+@app.route('/', methods=['GET', 'POST'])
 def login():
-    ldb = get_db('LOGIN')
-    ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
-    # Add credentials if they made a new account
-    if request.args.get('username') and request.args.get('password'):
-        username = request.args.get('username')
-        password = request.args.get('password')
-        ldb.execute('INSERT INTO login VALUES (?, ?)', [username, password])
-    # Create the database, get the username, and render the login page
-    return render_template('login.html')
-
-
-@app.route('/create_account')
-def create_account():
-    return render_template('create_account.html')
-
-@app.route('/verify_account', methods=['POST'])
-def verify_account():
-    user = request.form['username']
-    password = request.form['password']
-
-    # If these meet the requirements, they can be entered in the database
-    if len(user) > 5 and len(password) > 5:
+    if request.method == 'POST':
+        # get logins
         ldb = get_db('LOGIN')
-        ldb.execute('INSERT INTO login VALUES (?, ?)', [user, password])
-    else:
-        flash('Both password and username must be 5 chars long')
+        # Add credentials if they made a new account
+        cur = ldb.execute('INSERT INTO login VALUES (?, ?)', [request.form['username'], request.form['password']])
+        login_table = cur.fetchall()
+        # If we have just created an account, go to main. Else, go to login.
+        return render_template('main.html', logins=login_table)
+    # If we have just created an account, go to login.
+    ldb = get_db('LOGIN')
+    cur = ldb.execute('SELECT * FROM login')
+    login_table = cur.fetchall()
+    return render_template('login.html', logins=login_table)
 
-    return redirect(url_for('login'))
+@app.route('/create_account', methods=['POST'])
+def create_account():
+    ldb = get_db('LOGIN')
+    cur = ldb.execute('SELECT * FROM login')
+    login_table = cur.fetchall()
+    return render_template('create_account.html', logins=login_table)
 
 @app.route('/main', methods=['GET', 'POST'])
 def main():
     db = get_db('DATABASE')
-    db.execute('CREATE TABLE IF NOT EXISTS entries (title TEXT PRIMARY KEY, words TEXT NOT NULL);')
     cur = db.execute('select title, words from entries')
     entries = cur.fetchall()
-
-    # Perform security measures (make sure they have valid creadentials)
-    ldb = get_db('LOGIN')
-    ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
-    user: str = request.form.get('username', '')
-
-    # Check to see if user/pass are in the database
-    username = ldb.execute('SELECT username FROM login WHERE username = (?)', [user])
-    password = ldb.execute('SELECT password FROM login WHERE username = (?)', [user])
-    check_u = username.fetchall()
-    check_p = password.fetchall()
-    if check_u == '' or check_p == '':
-        flash("Password or Username is Incorrect.")
 
     #create page
     return render_template('main.html', entries=entries)
