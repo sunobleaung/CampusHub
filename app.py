@@ -77,26 +77,18 @@ def close_db(error):
     if hasattr(g, 'sqlite_db'):
         g.sqlite_db.close()
 
-@app.route('/', methods=["GET"])
+@app.route('/', methods=['GET'])
 def login():
+    ldb = get_db('LOGIN')
+    ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
+    # Add credentials if they made a new account
+    if request.args.get('username') and request.args.get('password'):
+        username = request.args.get('username')
+        password = request.args.get('password')
+        ldb.execute('INSERT INTO login VALUES (?, ?)', [username, password])
     # Create the database, get the username, and render the login page
     return render_template('login.html')
 
-@app.route('/security', methods=['POST'])
-def security():
-    ldb = get_db('LOGIN')
-    user: str = request.form['username']
-    ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
-
-    # Check to see if user/pass are in the database
-    username = ldb.execute('SELECT username FROM login WHERE username = (?)', [user])
-    password = ldb.execute('SELECT password FROM login WHERE username = (?)', [user])
-    check_u = username.fetchall()
-    check_p = password.fetchall()
-    if check_u == '' or check_p == '':
-        flash("Password or Username is Incorrect.")
-
-    return render_template('main.html')
 
 @app.route('/create_account')
 def create_account():
@@ -116,12 +108,27 @@ def verify_account():
 
     return redirect(url_for('login'))
 
-@app.route('/main')
+@app.route('/main', methods=['GET', 'POST'])
 def main():
     db = get_db('DATABASE')
     db.execute('CREATE TABLE IF NOT EXISTS entries (title TEXT PRIMARY KEY, words TEXT NOT NULL);')
     cur = db.execute('select title, words from entries')
     entries = cur.fetchall()
+
+    # Perform security measures (make sure they have valid creadentials)
+    ldb = get_db('LOGIN')
+    ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
+    user: str = request.form.get('username', '')
+
+    # Check to see if user/pass are in the database
+    username = ldb.execute('SELECT username FROM login WHERE username = (?)', [user])
+    password = ldb.execute('SELECT password FROM login WHERE username = (?)', [user])
+    check_u = username.fetchall()
+    check_p = password.fetchall()
+    if check_u == '' or check_p == '':
+        flash("Password or Username is Incorrect.")
+
+    #create page
     return render_template('main.html', entries=entries)
 
 
