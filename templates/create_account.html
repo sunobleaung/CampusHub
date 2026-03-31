@@ -2,7 +2,7 @@
 <title>Login</title>
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='login.css') }}">
 <div class="center">
-    <form method="POST" action="{{ url_for('verify_account') }}">
+    <form method="GET" action="{{ url_for('login') }}">
         <label aria-label="Enter Username">Enter Username:</label>
         <input type="text" name="username">
         <label aria-label="Enter Password">Enter Password:</label>
