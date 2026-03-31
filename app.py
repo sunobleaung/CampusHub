@@ -108,7 +108,7 @@ def verify_account():
 
     return redirect(url_for('login'))
 
-@app.route('/main')
+@app.route('/main', methods=['GET', 'POST'])
 def main():
     db = get_db('DATABASE')
     db.execute('CREATE TABLE IF NOT EXISTS entries (title TEXT PRIMARY KEY, words TEXT NOT NULL);')
@@ -117,8 +117,8 @@ def main():
 
     # Perform security measures (make sure they have valid creadentials)
     ldb = get_db('LOGIN')
-    user: str = request.form['username']
     ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
+    user: str = request.form.get('username', '')
 
     # Check to see if user/pass are in the database
     username = ldb.execute('SELECT username FROM login WHERE username = (?)', [user])
