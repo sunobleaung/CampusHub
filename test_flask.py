@@ -1,5 +1,4 @@
 import unittest
-from app import login
 import os
 import app as flaskr
 import tempfile
