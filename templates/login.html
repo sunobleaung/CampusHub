@@ -1,0 +1,16 @@
+<!doctype html>
+<title>Login</title>
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='login.css') }}">
+<div class="center">
+    <form method="POST" action="{{ url_for('security') }}">
+        <label aria-label="Enter Username">Enter Username:</label>
+        <input type="text" name="username">
+        <label aria-label="Enter Password">Enter Password:</label>
+        <input type="text" name="password">
+        <button type="submit">Submit</button>
+    </form>
+    <form method="GET" action="{{ url_for('create_account') }}">
+        <label>Don't have an account?</label>
+        <button type="submit">Create one.</button>
+    </form>
+</div>
