@@ -1,5 +1,4 @@
 import unittest
-from app import login
 import os
 import app as flaskr
 import tempfile
@@ -23,7 +22,7 @@ class Tests(unittest.TestCase):
     def test_messages(self):
         rv = self.app.post('/add', data=dict(
             title='<Hello>',
-            words='<strong>HTML</strong> allowed here',
+            words='<strong>HTML</strong> allowed here'
         ), follow_redirects=True)
 
         assert b'No entries here so far' not in rv.data
