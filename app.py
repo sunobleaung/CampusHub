@@ -12,8 +12,7 @@
 
 import os
 from sqlite3 import dbapi2 as sqlite3
-from flask import Flask, request, g, redirect, url_for, render_template, flash
-
+from flask import Flask, request, g, redirect, url_for, render_template, flash, session
 
 # create our little application :)
 app = Flask(__name__)
@@ -79,19 +78,23 @@ def close_db(error):
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
+    # Log in with username and password
     if request.method == 'POST':
-        # get logins
         ldb = get_db('LOGIN')
-        # Add credentials if they made a new account
-        cur = ldb.execute('INSERT INTO login VALUES (?, ?)', [request.form['username'], request.form['password']])
+        cur = ldb.execute('SELECT password FROM login WHERE username = (?)', [request.form['username']])
+        matching_password: list = cur.fetchall()
+        if len(matching_password) > 1:
+            TypeError('There is more than one username for a single password in the database.')
+        if matching_password[0] is not request.args.get('password'):
+            TypeError('The user entered the wrong password for their login')
+        return render_template('main.html', logins=matching_password)
+    # Create an account
+    if request.args.get('from_create'):
+        ldb = get_db('LOGIN')
+        cur = ldb.execute('INSERT INTO login (username, password) VALUES (?, ?)', [request.args.get('username'), request.args.get('password')])
         login_table = cur.fetchall()
-        # If we have just created an account, go to main. Else, go to login.
-        return render_template('main.html', logins=login_table)
-    # If we have just created an account, go to login.
-    ldb = get_db('LOGIN')
-    cur = ldb.execute('SELECT * FROM login')
-    login_table = cur.fetchall()
-    return render_template('login.html', logins=login_table)
+        return render_template('login.html', logins=login_table)
+    return render_template('login.html', logins=[])
 
 @app.route('/create_account', methods=['POST'])
 def create_account():
