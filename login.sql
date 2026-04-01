@@ -1,6 +1,5 @@
-drop table if exists login;
-create table login (
-  id integer primary key autoincrement,
-  username text not null,
-  password text not null
+DROP TABLE IF EXISTS login;
+CREATE TABLE login (
+  username TEXT NOT NULL,
+  password TEXT NOT NULL
 );
