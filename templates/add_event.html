@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block aside %}
+
+<div class="add-event">
+  <h2>Add a New Campus Event</h2>
+
+  <form method="post" action="{{ url_for('add_event') }}" class="add-form">
+    <dl>
+      <dt><label for="title">Event Title</label></dt>
+      <dd><input type="text" id="title" name="title" required></dd>
+
+      <dt><label for="description">Description</label></dt>
+      <dd><textarea id="description" name="description" rows="4"></textarea></dd>
+
+      <dt><label for="location">Location</label></dt>
+      <dd><input type="text" id="location" name="location" required></dd>
+
+      <dt><label for="event_date">Date</label></dt>
+      <dd><input type="date" id="event_date" name="event_date" required></dd>
+
+      <dt><label for="event_time">Time</label></dt>
+      <dd><input type="time" id="event_time" name="event_time"></dd>
+
+      <dt><label for="category">Category</label></dt>
+      <dd>
+        <select id="category" name="category">
+          <option value="General">General</option>
+          <option value="Academic">Academic</option>
+          <option value="Social">Social</option>
+          <option value="Sports">Sports</option>
+          <option value="Career">Career</option>
+          <option value="Arts & Culture">Arts &amp; Culture</option>
+          <option value="Health & Wellness">Health &amp; Wellness</option>
+          <option value="Club">Club</option>
+        </select>
+      </dd>
+
+      <dt><label for="organizer">Organizer</label></dt>
+      <dd><input type="text" id="organizer" name="organizer"></dd>
+    </dl>
+
+    <p>
+      <input type="submit" value="Add Event">
+      <a href="{{ url_for('events') }}">Cancel</a>
+    </p>
+  </form>
+</div>
+
+{% endblock %}
