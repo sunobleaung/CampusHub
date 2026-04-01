@@ -140,3 +140,40 @@ def add_entry():
     db.commit()
     flash('New entry was successfully posted')
     return redirect(url_for('main'))
+
+@app.route('/events', methods=['GET'])
+def events():
+    """Display all upcoming campus events"""
+    db = get_db('DATABASE')
+    cur = db.execute('''SELECT id, title, description, location, event_date, event_time, category, organizer FROM events
+            ORDER BY event_date ASC, event_time ASC''')
+
+    all_events = cur.fetchall()
+    return render_template('events.html', events=all_events)
+
+@app.route('/events/add', methods=['GET'])
+def add_event_form():
+    """Render the form for creating a new event"""
+    return render_template('add_event.htmll')
+
+@app.route('/events/add', methods=['POST'])
+def add_event():
+    """Persist a new event submitted from the add-event form."""
+    db = get_db('DATABASE')
+    db.execute(
+        '''INSERT INTO events (title, description, location,
+                               event_date, event_time, category, organizer)
+                               VALUES (?, ?, ?, ?, ?, ?, ?)''',
+        [
+            request.form['title'],
+            request.form['description'],
+            request.form['location'],
+            request.form['event_date'],
+            request.form['event_time'],
+            request.form['category'],
+            request.form['organizer'],
+        ]
+    )
+    db.commit()
+    flash('Event successfully added!')
+    return redirect(url_for('events'))
