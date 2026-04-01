@@ -13,9 +13,13 @@
 import os
 from sqlite3 import dbapi2 as sqlite3
 from flask import Flask, request, g, redirect, url_for, render_template, flash, session
+# from flask_session import Session
 
-# create our little application :)
+# create application
 app = Flask(__name__)
+
+# configure session
+# Session(app)
 
 # Load default config and override config from an environment variable
 app.config.update(dict(
@@ -76,37 +80,67 @@ def close_db(error):
     if hasattr(g, 'sqlite_db'):
         g.sqlite_db.close()
 
+"""
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    error = None
+    if request.method == 'POST':
+        if request.form['username'] != app.config['USERNAME']:
+            error = 'Invalid username'
+        elif request.form['password'] != app.config['PASSWORD']:
+            error = 'Invalid password'
+        else:
+            session['logged_in'] = True
+            flash('You were logged in')
+            return redirect(url_for('main'))
+    return render_template('login.html', error=error)
+
+@app.route('/logout')
+def logout():
+    session.pop('logged_in', None)
+    flash('You were logged out')
+    return redirect(url_for('login'))
+"""
+
+
 @app.route('/', methods=['GET', 'POST'])
 def login():
     # Log in with username and password
     if request.method == 'POST':
         ldb = get_db('LOGIN')
-        cur = ldb.execute('SELECT password FROM login WHERE username = (?)', [request.form['username']])
+        cur = ldb.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         matching_password: list = cur.fetchall()
+        """
         if len(matching_password) > 1:
             TypeError('There is more than one username for a single password in the database.')
-        if matching_password[0] is not request.args.get('password'):
+        if matching_password[0] is not request.args.get("password"):
             TypeError('The user entered the wrong password for their login')
+        """
+        print("case one")
+        ldb.execute('INSERT INTO login ("username", "password") VALUES ("rokin", "prottoy");')
         return render_template('main.html', logins=matching_password)
     # Create an account
     if request.args.get('from_create'):
         ldb = get_db('LOGIN')
-        cur = ldb.execute('INSERT INTO login (username, password) VALUES (?, ?)', [request.args.get('username'), request.args.get('password')])
+        cur = ldb.execute('INSERT INTO login ("username", "password") VALUES (?, ?);', [request.args.get("username"), request.args.get("password")])
         login_table = cur.fetchall()
+        print("case two")
         return render_template('login.html', logins=login_table)
+    print("case three")
+    init_db()
     return render_template('login.html', logins=[])
 
 @app.route('/create_account', methods=['POST'])
 def create_account():
     ldb = get_db('LOGIN')
-    cur = ldb.execute('SELECT * FROM login')
+    cur = ldb.execute('SELECT * FROM login;')
     login_table = cur.fetchall()
     return render_template('create_account.html', logins=login_table)
 
 @app.route('/main', methods=['GET', 'POST'])
 def main():
     db = get_db('DATABASE')
-    cur = db.execute('select title, words from entries')
+    cur = db.execute('select title, words from entries;')
     entries = cur.fetchall()
 
     #create page
@@ -116,7 +150,7 @@ def main():
 @app.route('/add', methods=['POST'])
 def add_entry():
     db = get_db('DATABASE')
-    db.execute('insert into entries (title, words) values (?, ?)',
+    db.execute('insert into entries (title, words) values (?, ?);',
                [request.form['title'], request.form['words']])
     db.commit()
     flash('New entry was successfully posted')
