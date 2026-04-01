@@ -1,10 +1,28 @@
-{% extends "layout.html" %}
-{% block aside %}
-  <ul class="entries">
-  {% for entry in entries %}
-    <li><h2>{{ entry.title }}</h2>{{ entry.words|safe }}</li>
-  {% else %}
-    <li><em>No events posted.</em></li>
-  {% endfor %}
-  </ul>
-{% endblock %}
+<!doctype html>
+<title>CampusHub — Login</title>
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='login.css') }}">
+
+<div class="center">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <ul class="flashes">
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('verify_login') }}">
+    <label>Enter Username:</label>
+    <input type="text" name="username" required>
+    <label>Enter Password:</label>
+    <input type="password" name="password" required>
+    <button type="submit">Sign In</button>
+  </form>
+
+  <form method="GET" action="{{ url_for('create_account') }}">
+    <label>Don't have an account?</label>
+    <button type="submit">Create one.</button>
+  </form>
+</div>
