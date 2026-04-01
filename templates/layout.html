@@ -3,29 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}CampusHub{% endblock %}</title>
+  <title>CampusHub</title>
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header>
+  <div class="page">
     <h1>CampusHub</h1>
-    <nav>
-      <a href="{{ url_for('login') }}">Login</a>
-      <a href="{{ url_for('main') }}">Main</a>
-    </nav>
-  </header>
-  <div>
-    <!-- Reference: https://flask.palletsprojects.com/en/stable/patterns/flashing/ -->
-    {% with messages = get_flashed_messages() %}
-    {% if messages %}
-      <ul class="flashes">
-      {% for message in messages %}
-        <li>{{ message }}</li>
-      {% endfor %}
-      </ul>
-    {% endif %}
-  {% endwith %}
-  {% block body %}{% endblock %}
+    {% for message in get_flashed_messages() %}
+      <div class="flash">{{ message }}</div>
+    {% endfor %}
+    {% block aside %}{% endblock %}
   </div>
+    <div class="tabs">
+      <ul>
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('main') }}">Main</a>
+      </ul>
+    </div>
 </body>
 </html>
