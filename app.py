@@ -80,7 +80,7 @@ def close_db(error):
 
 #MAIN ROUTES
 
-"""
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     ldb = get_db('LOGIN')
@@ -120,13 +120,6 @@ def login():
         ldb = get_db('LOGIN')
         cur = ldb.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         matching_password: list = cur.fetchall()
-        """
-        if len(matching_password) > 1:
-            TypeError('There is more than one username for a single password in the database.')
-        if matching_password[0] is not request.args.get("password"):
-            TypeError('The user entered the wrong password for their login')
-        """
-        print("case one")
         ldb.execute('INSERT INTO login ("username", "password") VALUES ("rokin", "prottoy");')
         return render_template('main.html', logins=matching_password)
     # Create an account
@@ -134,9 +127,9 @@ def login():
         ldb = get_db('LOGIN')
         cur = ldb.execute('INSERT INTO login ("username", "password") VALUES (?, ?);', [request.args.get("username"), request.args.get("password")])
         login_table = cur.fetchall()
-        print("case two")
+
         return render_template('login.html', logins=login_table)
-    print("case three")
+
     init_db()
     return render_template('login.html', logins=[])
 
