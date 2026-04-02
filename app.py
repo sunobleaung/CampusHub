@@ -24,16 +24,11 @@ app = Flask(__name__)
 # Load default config and override config from an environment variable
 app.config.update(dict(
     DATABASE=os.path.join(app.root_path, 'flaskr.db'),
+    LOGIN=os.path.join(app.root_path, 'login.db'),
     SECRET_KEY='development key',
 ))
 app.config.from_envvar('FLASKR_SETTINGS', silent=True)
 
-# Load the second database for login
-app.config.update(dict(
-    LOGIN=os.path.join(app.root_path, 'login.db'),
-    SECRET_KEY='login key',
-))
-app.config.from_envvar('FLASKR_SETTINGS', silent=True)
 
 def connect_db(database: str):
     """Connects to the specific database."""
@@ -64,43 +59,58 @@ def initdb_command():
 
 
 def get_db(database: str):
-    """Opens a new database connection if there is none yet for the
-    current application context.
-    """
     if database == '':
-        raise TypeError("A database connection was halted because argument nonexistent.")
-    if not hasattr(g, 'sqlite_db'):
-        g.sqlite_db = connect_db(database)
-    return g.sqlite_db
+        raise TypeError("Missing database argument")
+
+    attr_name = f"sqlite_db_{database}"
+
+    if not hasattr(g, attr_name):
+        setattr(g, attr_name, connect_db(database))
+
+    return getattr(g, attr_name)
 
 
 @app.teardown_appcontext
 def close_db(error):
-    """Closes the database again at the end of the request."""
-    if hasattr(g, 'sqlite_db'):
-        g.sqlite_db.close()
+    """Closes the databases again at the end of the request."""
+    for database in ('DATABASE', 'LOGIN'):
+        attr_name = 'sqlite_db_' + database
+        if hasattr(g, attr_name):
+            getattr(g, attr_name).close()
+
+#MAIN ROUTES
 
 """
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    error = None
-    if request.method == 'POST':
-        if request.form['username'] != app.config['USERNAME']:
-            error = 'Invalid username'
-        elif request.form['password'] != app.config['PASSWORD']:
-            error = 'Invalid password'
-        else:
-            session['logged_in'] = True
-            flash('You were logged in')
-            return redirect(url_for('main'))
-    return render_template('login.html', error=error)
+    ldb = get_db('LOGIN')
+    ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
 
-@app.route('/logout')
-def logout():
-    session.pop('logged_in', None)
-    flash('You were logged out')
-    return redirect(url_for('login'))
-"""
+    ldb.commit()
+    # Create the database, get the username, and render the login page
+    return render_template('login.html')
+
+@app.route('/verify_login', methods=['POST'])
+def verify_login():
+    """Handles form submission for login. On success redirect to events, on failure flashes an error"""
+    user = request.form['username']
+    password = request.form['password']
+
+    ldb = get_db('LOGIN')
+    row = ldb.execute(
+        'SELECT username FROM login WHERE username = ? AND password = ?', [user, password]).fetchone()
+
+    print(f"row found {row}")
+    if row:
+        return redirect(url_for('events'))
+    else:
+        flash('Incorrect username or password')
+        return redirect(url_for('login'))
+
+
+@app.route('/create_account')
+def create_account():
+    return render_template('create_account.html')
 
 
 @app.route('/', methods=['GET', 'POST'])
@@ -146,12 +156,29 @@ def main():
     #create page
     return render_template('main.html', entries=entries)
 
+@app.route('/events/add', methods=['GET'])
+def add_event_form():
+    """Render the form for creating a new event"""
+    return render_template('add_event.html')
 
-@app.route('/add', methods=['POST'])
-def add_entry():
+@app.route('/events/add', methods=['POST'])
+def add_event():
+    """Persist a new event submitted from the add-event form."""
     db = get_db('DATABASE')
-    db.execute('insert into entries (title, words) values (?, ?);',
-               [request.form['title'], request.form['words']])
+    db.execute(
+        '''INSERT INTO events (title, description, location,
+                               event_date, event_time, category, organizer)
+                               VALUES (?, ?, ?, ?, ?, ?, ?)''',
+        [
+            request.form['title'],
+            request.form['description'],
+            request.form['location'],
+            request.form['event_date'],
+            request.form['event_time'],
+            request.form['category'],
+            request.form['organizer'],
+        ]
+    )
     db.commit()
-    flash('New entry was successfully posted')
-    return redirect(url_for('main'))
+    flash('Event successfully added!')
+    return redirect(url_for('events'))
