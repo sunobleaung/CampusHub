@@ -23,54 +23,38 @@ app = Flask(__name__)
 
 # Load default config and override config from an environment variable
 app.config.update(dict(
-    DATABASE=os.path.join(app.root_path, 'flaskr.db'),
+    DATABASE=os.path.join(app.root_path, 'main.db'),
     SECRET_KEY='development key',
 ))
 app.config.from_envvar('FLASKR_SETTINGS', silent=True)
 
-# Load the second database for login
-app.config.update(dict(
-    LOGIN=os.path.join(app.root_path, 'login.db'),
-    SECRET_KEY='login key',
-))
-app.config.from_envvar('FLASKR_SETTINGS', silent=True)
-
-def connect_db(database: str):
+def connect_db():
     """Connects to the specific database."""
-    if database == '':
-        raise TypeError("A database connection was halted due to nonexistent argument")
-    rv = sqlite3.connect(app.config[database])
+    rv = sqlite3.connect(app.config['DATABASE'])
     rv.row_factory = sqlite3.Row
     return rv
 
 
 def init_db():
-    """Initializes both databases"""
-    db = get_db('DATABASE')
-    with app.open_resource('schema.sql', mode='r') as f:
+    """Initializes the database"""
+    db = get_db()
+    with app.open_resource('main.sql', mode='r') as f:
         db.cursor().executescript(f.read())
     db.commit()
-    ldb = get_db('LOGIN')
-    with app.open_resource('login.sql', mode='r') as f:
-        ldb.cursor().executescript(f.read())
-    ldb.commit()
-
 
 @app.cli.command('initdb')
 def initdb_command():
-    """Creates the database tables."""
+    """Creates the  tables."""
     init_db()
     print('Initialized the database.')
 
 
-def get_db(database: str):
-    """Opens a new database connection if there is none yet for the
+def get_db():
+    """Opens a new  connection if there is none yet for the
     current application context.
     """
-    if database == '':
-        raise TypeError("A database connection was halted because argument nonexistent.")
     if not hasattr(g, 'sqlite_db'):
-        g.sqlite_db = connect_db(database)
+        g.sqlite_db = connect_db()
     return g.sqlite_db
 
 
@@ -80,78 +64,50 @@ def close_db(error):
     if hasattr(g, 'sqlite_db'):
         g.sqlite_db.close()
 
-"""
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    error = None
-    if request.method == 'POST':
-        if request.form['username'] != app.config['USERNAME']:
-            error = 'Invalid username'
-        elif request.form['password'] != app.config['PASSWORD']:
-            error = 'Invalid password'
-        else:
-            session['logged_in'] = True
-            flash('You were logged in')
-            return redirect(url_for('main'))
-    return render_template('login.html', error=error)
-
-@app.route('/logout')
-def logout():
-    session.pop('logged_in', None)
-    flash('You were logged out')
-    return redirect(url_for('login'))
-"""
-
-
 @app.route('/', methods=['GET', 'POST'])
 def login():
+    # Create both tables
+    connect_db()
+    init_db()
     # Log in with username and password
     if request.method == 'POST':
-        ldb = get_db('LOGIN')
-        cur = ldb.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
-        matching_password: list = cur.fetchall()
-        """
-        if len(matching_password) > 1:
-            TypeError('There is more than one username for a single password in the database.')
-        if matching_password[0] is not request.args.get("password"):
-            TypeError('The user entered the wrong password for their login')
-        """
+        db = get_db()
+        cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
+        logins: list = cur.fetchall()
         print("case one")
-        ldb.execute('INSERT INTO login ("username", "password") VALUES ("rokin", "prottoy");')
-        return render_template('main.html', logins=matching_password)
+        return render_template('main.html', logins=logins)
     # Create an account
     if request.args.get('from_create'):
-        ldb = get_db('LOGIN')
-        cur = ldb.execute('INSERT INTO login ("username", "password") VALUES (?, ?);', [request.args.get("username"), request.args.get("password")])
-        login_table = cur.fetchall()
+        db = get_db()
+        cur = db.execute('INSERT INTO login ("username", "password") VALUES (?, ?);', [request.args.get("username"), request.args.get("password")])
+        logins = cur.fetchall()
         print("case two")
-        return render_template('login.html', logins=login_table)
+        return render_template('login.html', logins=logins)
     print("case three")
-    init_db()
     return render_template('login.html', logins=[])
 
 @app.route('/create_account', methods=['POST'])
 def create_account():
-    ldb = get_db('LOGIN')
-    cur = ldb.execute('SELECT * FROM login;')
-    login_table = cur.fetchall()
-    return render_template('create_account.html', logins=login_table)
+    db = get_db()
+    cur = db.execute('SELECT * FROM login;')
+    logins = cur.fetchall()
+    return render_template('create_account.html', logins=logins)
 
 @app.route('/main', methods=['GET', 'POST'])
 def main():
-    db = get_db('DATABASE')
-    cur = db.execute('select title, words from entries;')
-    entries = cur.fetchall()
+    db = get_db()
+    cur = db.execute('select title, words from events;')
+    events = cur.fetchall()
 
     #create page
-    return render_template('main.html', entries=entries)
+    return render_template('main.html', events=events)
 
 
 @app.route('/add', methods=['POST'])
-def add_entry():
-    db = get_db('DATABASE')
-    db.execute('insert into entries (title, words) values (?, ?);',
+def add_event():
+    db = get_db()
+    db.execute('insert into events (title, words) values (?, ?);',
                [request.form['title'], request.form['words']])
     db.commit()
-    flash('New entry was successfully posted')
+    flash('New event was successfully posted')
     return redirect(url_for('main'))
