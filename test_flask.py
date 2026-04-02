@@ -20,7 +20,7 @@ class Tests(unittest.TestCase):
         assert b'Enter Username' in rv.data
 
     def test_messages(self):
-        rv = self.app.post('/add', data=dict(
+        rv = self.app.post('/add_event', data=dict(
             title='<Hello>',
             words='<strong>HTML</strong> allowed here'
         ), follow_redirects=True)

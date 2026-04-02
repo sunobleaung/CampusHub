@@ -103,7 +103,7 @@ def main():
     return render_template('main.html', events=events)
 
 
-@app.route('/add', methods=['POST'])
+@app.route('/add_event', methods=['POST'])
 def add_event():
     db = get_db()
     db.execute('insert into events (title, words) values (?, ?);',
