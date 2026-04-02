@@ -1,10 +1,10 @@
-<<<<<<< kevin_contract
+
 {% extends "layout.html" %}
 
 {% block aside %}
   <h2>Campus Events</h2>
 
-  <form method="GET" action="{{ url_for( 'Main' ) }}">
+  <form method="GET" action="{{ url_for( 'main' ) }}">
     <label for="category">Filters:</label>
     <select name="category" id="category">
       <option value="all">All</option>
@@ -25,7 +25,7 @@
   {% endfor %}
   </ul>
 {% endblock %}
-=======
+
 <!doctype html>
 <title>CampusHub — Login</title>
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='login.css') }}">
@@ -54,4 +54,4 @@
     <button type="submit">Create one.</button>
   </form>
 </div>
->>>>>>> master
+
