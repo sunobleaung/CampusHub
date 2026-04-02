@@ -1,5 +1,5 @@
-drop table if exists entries;
-create table entries (
+drop table if exists events;
+create table events (
   id integer primary key autoincrement,
   title text not null,
   words text not null
