@@ -66,9 +66,6 @@ def close_db(error):
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
-    # Create both tables
-    connect_db()
-    init_db()
     # Log in with username and password
     if request.method == 'POST':
         db = get_db()
@@ -111,3 +108,11 @@ def add_event():
     db.commit()
     flash('New event was successfully posted')
     return redirect(url_for('main'))
+
+@app.route('/profile', methods=['POST'])
+def profile():
+    # get event data, if we really need it
+    db = get_db()
+    cur = db.execute('SELECT * FROM events')
+    events = cur.fetchall()
+    return render_template('profile.html', events=events)

@@ -14,10 +14,10 @@ April 4, 2026
 
 ## Team Members
 
-- Su Noble Aung – Backend (Python, Database)
-- Lorenz Hunter – Frontend (Flask, Jinja, UI)
+- Su Noble Aung – Backend (Python, SQLite)
+- Lorenz Hunter – Frontend (Flask, UI, Jinja)
 - Rokin Prottoy – Documentation, Testing, Integration Support
-- Kevin Chacko – Database, Testing
+- Kevin Chacko – CSS 
 
 ---
 
