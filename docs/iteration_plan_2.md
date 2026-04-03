@@ -80,6 +80,47 @@ Estimated: 6–8 hours
 
 ---
 
+### 5. Backend: Profile and Event Management (Su Noble Aung)
+
+- Add profile route for RSVPed events
+- Implement event creation
+- Implement event editing
+
+Estimated: 10–12 hours
+
+---
+
+### 6. Backend: RSVP Tracking and Count (Kevin)
+
+- Link users and events through RSVP data
+- Add RSVP count logic for management view
+
+Estimated: 8–10 hours
+
+---
+
+### 7. Frontend: Profile and Management Pages (Lorenz)
+
+- Create `profile.html`
+- Create `management.html`
+- Add forms/UI for event creation and editing
+- Display RSVP count in management page
+
+Estimated: 8–10 hours
+
+---
+
+### 8. Integration, Testing, and Documentation (Rokin)
+
+- Connect profile and management pages to backend
+- Test RSVP list, event creation, and editing
+- Update documentation and record issues
+
+Estimated: 6–8 hours
+
+---
+---
+
 ## Key Metrics
 
 - Total Estimated Hours: ~32–40 hours
