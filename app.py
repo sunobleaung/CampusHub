@@ -74,16 +74,16 @@ def login():
         db = get_db()
         cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
-        print("case one")
+
         return render_template('main.html', logins=logins)
     # Create an account
     if request.args.get('from_create'):
         db = get_db()
         cur = db.execute('INSERT INTO login ("username", "password") VALUES (?, ?);', [request.args.get("username"), request.args.get("password")])
         logins = cur.fetchall()
-        print("case two")
+
         return render_template('login.html', logins=logins)
-    print("case three")
+
     return render_template('login.html', logins=[])
 
 @app.route('/create_account', methods=['POST'])
