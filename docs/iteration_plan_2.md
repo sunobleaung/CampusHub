@@ -1,9 +1,11 @@
+*This was created by merging iteration plans 3 and 2*
+
 # Iteration Plan 2 – Campus Hub
 
 ## Team: Campus Hub Team
 
 ## Iteration Dates:
-April 5 – April 11, 2026
+April 5 – April 18, 2026
 
 ## Plan Date:
 April 4, 2026
@@ -23,6 +25,8 @@ April 4, 2026
 
 Complete Priority 1 user stories with working functionality and begin Priority 2 features.
 
+Complete Priority 2 features and implement Priority 3 features, with selected Priority 4 work if time permits.
+
 ---
 
 ## User Stories Included
@@ -36,11 +40,23 @@ Complete Priority 1 user stories with working functionality and begin Priority 2
 - View detailed event information
 - RSVP to an event
 
+### Priority 2
+- Preferences section
+- RSVP functionality completion
+
+### Priority 3
+- View RSVPed events on profile
+- Create and publish events as an RSO manager
+- Edit live event pages as an RSO manager
+
+### Priority 4
+- Live RSVP count for RSO managers, if time permits
+
 ---
 
 ## Planned Tasks
 
-### 1. Backend: Database and Authentication (Su Noble Aung)
+### 1. Backend: Database and Authentication (Lorenz)
 
 - Create initial database schema for users and events
 - Connect database to Flask app
@@ -60,7 +76,7 @@ Estimated: 8–10 hours
 
 ---
 
-### 3. Frontend: Event Display and Detail Page (Lorenz)
+### 3. Frontend: Event Display and Detail Page (Su Noble Aung)
 
 - Make event list display dynamically
 - Make filter dropdown functional
@@ -119,12 +135,11 @@ Estimated: 8–10 hours
 Estimated: 6–8 hours
 
 ---
----
 
 ## Key Metrics
 
-- Total Estimated Hours: ~32–40 hours
-- Total Tasks Planned: 4
+- Total Estimated Hours: ~64–80 hours
+- Total Tasks Planned:8 
 
 ---
 
@@ -132,6 +147,8 @@ Estimated: 6–8 hours
 
 - Iteration 1 structure is completed and stable
 - Database setup will support current user stories
+- Priority 1 and earlier Priority 2 work is complete
+- Existing routes and templates can be expanded without major redesign
 
 ---
 
@@ -140,6 +157,9 @@ Estimated: 6–8 hours
 - Database connection issues
 - Authentication bugs
 - Template-data mismatch
+- RSVP data inconsistencies
+- Bugs in event editing
+- Time constraints for Priority 4 features
 
 ---
 
@@ -150,3 +170,7 @@ Estimated: 6–8 hours
 - Filtering works
 - Event detail page works
 - Basic RSVP works
+- Users can view RSVPed events on profile
+- RSO managers can create and edit events
+- Preferences section is accessible
+- RSVP count is visible if completed
