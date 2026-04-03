@@ -66,24 +66,21 @@ def close_db(error):
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
-    # Create both tables
-    connect_db()
-    init_db()
     # Log in with username and password
     if request.method == 'POST':
         db = get_db()
         cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
-        print("case one")
+
         return render_template('main.html', logins=logins)
     # Create an account
     if request.args.get('from_create'):
         db = get_db()
         cur = db.execute('INSERT INTO login ("username", "password") VALUES (?, ?);', [request.args.get("username"), request.args.get("password")])
         logins = cur.fetchall()
-        print("case two")
+
         return render_template('login.html', logins=logins)
-    print("case three")
+
     return render_template('login.html', logins=[])
 
 @app.route('/create_account', methods=['POST'])
@@ -111,3 +108,11 @@ def add_event():
     db.commit()
     flash('New event was successfully posted')
     return redirect(url_for('main'))
+
+@app.route('/profile', methods=['POST'])
+def profile():
+    # get event data, if we really need it
+    db = get_db()
+    cur = db.execute('SELECT * FROM events')
+    events = cur.fetchall()
+    return render_template('profile.html', events=events)

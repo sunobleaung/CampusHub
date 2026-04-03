@@ -20,8 +20,8 @@
 #password_label { margin: 1em auto; padding: 0.4em width: 5em; background: white;
 }
 
-#username_input { position: relative; left: 125px; bottom: 35px;
+#username_input { position: relative; left: 42px;
 }
 
-#password_input { position: relative; left: 125px; bottom: 35px;
+#password_input { position: relative; left: 50px;
 }
