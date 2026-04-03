@@ -1,28 +1,24 @@
 <!doctype html>
 <title>CampusHub — Login</title>
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='login.css') }}">
-
-<div class="center">
-  {% with messages = get_flashed_messages() %}
-    {% if messages %}
-      <ul class="flashes">
-        {% for message in messages %}
-          <li>{{ message }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-  {% endwith %}
-
-  <form method="POST" action="{{ url_for('verify_login') }}">
-    <label>Enter Username:</label>
-    <input type="text" name="username" required>
-    <label>Enter Password:</label>
-    <input type="password" name="password" required>
-    <button type="submit">Sign In</button>
-  </form>
-
-  <form method="GET" action="{{ url_for('create_account') }}">
-    <label>Don't have an account?</label>
-    <button type="submit">Create one.</button>
-  </form>
+<div class="page">
+    <form method="POST">
+        <div id="username">
+            <div id="username_label" aria-label="Enter Username">Enter Username:</div>
+            <input id="username_input" type="text" name="username">
+        </div>
+        <div id="password">
+            <div id="password_label" aria-label="Enter Password">Enter Password:</div>
+            <input id="password_input" type="text" name="password">
+        </div>
+        <div id="submit">
+            <button type="Submit">Submit</button>
+        </div>
+    </form>
+    </div>
+<div class="create_account_page">
+    <form method="POST" action="{{ url_for('create_account') }}">
+        <label>Don't have an account?</label>
+        <button type="submit">Create one.</button>
+    </form>
 </div>

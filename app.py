@@ -12,158 +12,102 @@
 
 import os
 from sqlite3 import dbapi2 as sqlite3
-from flask import Flask, request, g, redirect, url_for, render_template, flash
+from flask import Flask, request, g, redirect, url_for, render_template, flash, session
+# from flask_session import Session
 
-
-# create our little application :)
+# create application
 app = Flask(__name__)
+
+# configure session
+# Session(app)
 
 # Load default config and override config from an environment variable
 app.config.update(dict(
-    DATABASE=os.path.join(app.root_path, 'flaskr.db'),
-    LOGIN=os.path.join(app.root_path, 'login.db'),
+    DATABASE=os.path.join(app.root_path, 'main.db'),
     SECRET_KEY='development key',
 ))
 app.config.from_envvar('FLASKR_SETTINGS', silent=True)
 
-
-def connect_db(database: str):
+def connect_db():
     """Connects to the specific database."""
-    if database == '':
-        raise TypeError("A database connection was halted due to nonexistent argument")
-    rv = sqlite3.connect(app.config[database])
+    rv = sqlite3.connect(app.config['DATABASE'])
     rv.row_factory = sqlite3.Row
     return rv
 
 
 def init_db():
-    """Initializes both databases"""
-    db = get_db('DATABASE')
-    with app.open_resource('schema.sql', mode='r') as f:
+    """Initializes the database"""
+    db = get_db()
+    with app.open_resource('main.sql', mode='r') as f:
         db.cursor().executescript(f.read())
     db.commit()
-    ldb = get_db('LOGIN')
-    with app.open_resource('login.sql', mode='r') as f:
-        ldb.cursor().executescript(f.read())
-    ldb.commit()
-
 
 @app.cli.command('initdb')
 def initdb_command():
-    """Creates the database tables."""
+    """Creates the  tables."""
     init_db()
     print('Initialized the database.')
 
 
-def get_db(database: str):
-    if database == '':
-        raise TypeError("Missing database argument")
-
-    attr_name = f"sqlite_db_{database}"
-
-    if not hasattr(g, attr_name):
-        setattr(g, attr_name, connect_db(database))
-
-    return getattr(g, attr_name)
+def get_db():
+    """Opens a new  connection if there is none yet for the
+    current application context.
+    """
+    if not hasattr(g, 'sqlite_db'):
+        g.sqlite_db = connect_db()
+    return g.sqlite_db
 
 
 @app.teardown_appcontext
 def close_db(error):
-    """Closes the databases again at the end of the request."""
-    for database in ('DATABASE', 'LOGIN'):
-        attr_name = 'sqlite_db_' + database
-        if hasattr(g, attr_name):
-            getattr(g, attr_name).close()
+    """Closes the database again at the end of the request."""
+    if hasattr(g, 'sqlite_db'):
+        g.sqlite_db.close()
 
-#MAIN ROUTES
-
-@app.route('/', methods=['GET'])
+@app.route('/', methods=['GET', 'POST'])
 def login():
-    ldb = get_db('LOGIN')
-    ldb.execute('CREATE TABLE IF NOT EXISTS login (username TEXT NOT NULL, password TEXT NOT NULL)')
+    # Create both tables
+    connect_db()
+    init_db()
+    # Log in with username and password
+    if request.method == 'POST':
+        db = get_db()
+        cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
+        logins: list = cur.fetchall()
+        print("case one")
+        return render_template('main.html', logins=logins)
+    # Create an account
+    if request.args.get('from_create'):
+        db = get_db()
+        cur = db.execute('INSERT INTO login ("username", "password") VALUES (?, ?);', [request.args.get("username"), request.args.get("password")])
+        logins = cur.fetchall()
+        print("case two")
+        return render_template('login.html', logins=logins)
+    print("case three")
+    return render_template('login.html', logins=[])
 
-    ldb.commit()
-    # Create the database, get the username, and render the login page
-    return render_template('login.html')
-
-@app.route('/verify_login', methods=['POST'])
-def verify_login():
-    """Handles form submission for login. On success redirect to events, on failure flashes an error"""
-    user = request.form['username']
-    password = request.form['password']
-
-    ldb = get_db('LOGIN')
-    row = ldb.execute(
-        'SELECT username FROM login WHERE username = ? AND password = ?', [user, password]).fetchone()
-
-    print(f"row found {row}")
-    if row:
-        return redirect(url_for('events'))
-    else:
-        flash('Incorrect username or password')
-        return redirect(url_for('login'))
-
-
-@app.route('/create_account')
+@app.route('/create_account', methods=['POST'])
 def create_account():
-    return render_template('create_account.html')
-
-@app.route('/verify_account', methods=['POST'])
-def verify_account():
-    user = request.form['username']
-    password = request.form['password']
-
-    # If these meet the requirements, they can be entered in the database
-    if len(user) > 5 and len(password) > 5:
-        ldb = get_db('LOGIN')
-        ldb.execute('INSERT INTO login VALUES (?, ?)', [user, password])
-        ldb.commit()
-        print('Account saved')
-    else:
-        print('TOo short')
-        flash('Both password and username must be 5 chars long')
-
-    return redirect(url_for('create_account'))
+    db = get_db()
+    cur = db.execute('SELECT * FROM login;')
+    logins = cur.fetchall()
+    return render_template('create_account.html', logins=logins)
 
 @app.route('/main', methods=['GET', 'POST'])
 def main():
+    db = get_db()
+    cur = db.execute('select title, words from events;')
+    events = cur.fetchall()
 
     #create page
-    return redirect(url_for('events'))
+    return render_template('main.html', events=events)
 
-@app.route('/events', methods=['GET'])
-def events():
-    """Display all upcoming campus events"""
-    db = get_db('DATABASE')
-    cur = db.execute('''SELECT id, title, description, location, event_date, event_time, category, organizer FROM events
-            ORDER BY event_date ASC, event_time ASC''')
 
-    all_events = cur.fetchall()
-    return render_template('events.html', events=all_events)
-
-@app.route('/events/add', methods=['GET'])
-def add_event_form():
-    """Render the form for creating a new event"""
-    return render_template('add_event.html')
-
-@app.route('/events/add', methods=['POST'])
+@app.route('/add_event', methods=['POST'])
 def add_event():
-    """Persist a new event submitted from the add-event form."""
-    db = get_db('DATABASE')
-    db.execute(
-        '''INSERT INTO events (title, description, location,
-                               event_date, event_time, category, organizer)
-                               VALUES (?, ?, ?, ?, ?, ?, ?)''',
-        [
-            request.form['title'],
-            request.form['description'],
-            request.form['location'],
-            request.form['event_date'],
-            request.form['event_time'],
-            request.form['category'],
-            request.form['organizer'],
-        ]
-    )
+    db = get_db()
+    db.execute('insert into events (title, words) values (?, ?);',
+               [request.form['title'], request.form['words']])
     db.commit()
-    flash('Event successfully added!')
-    return redirect(url_for('events'))
+    flash('New event was successfully posted')
+    return redirect(url_for('main'))
