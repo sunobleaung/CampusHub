@@ -12,3 +12,10 @@ create table login (
   password text not null,
   account_type text not null
 );
+
+drop table if exists saved_events;
+create table saved_events (
+  username text not null,
+  id_of_event integer not null
+);
+

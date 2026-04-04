@@ -100,6 +100,7 @@ def main():
     db = get_db()
     cur = db.execute('select title, words from events;')
     events = cur.fetchall()
+
     #create page
     return render_template('main.html', events=events)
 
@@ -115,11 +116,11 @@ def add_event():
 
 @app.route('/profile', methods=['POST'])
 def profile():
-    # get event data, if we really need it
+    # get saved event data
     db = get_db()
-    cur = db.execute('SELECT * FROM events')
-    events = cur.fetchall()
-    return render_template('profile_layout.html', events=events)
+    cur_saved = db.execute('SELECT username, id_of_event FROM saved_events')
+    saved_events = cur_saved.fetchall()
+    return render_template('profile_layout.html', saved_events=saved_events)
 
 def encryptor(password: str) -> str:
     "Encrypt a string."
