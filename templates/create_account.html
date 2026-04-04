@@ -1,12 +1,18 @@
 <!doctype html>
-<title>Login</title>
+<title>CampusHub — Create Account</title>
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='login.css') }}">
-<div class="center">
+<div class="page">
     <form method="GET" action="{{ url_for('login') }}">
-        <label aria-label="Enter Username">Enter Username:</label>
-        <input type="text" name="username">
-        <label aria-label="Enter Password">Enter Password:</label>
-        <input type="text" name="password">
-        <button type="submit">Submit</button>
+        <div id="username">
+            <label aria-label="Enter Username">Enter Username:</label>
+            <input type="text" name="username">
+        </div>
+        <div id="password">
+            <label aria-label="Enter Password">Enter Password:</label>
+            <input type="text" name="password">
+        </div>
+        <div id="submit">
+            <button type="submit" name="from_create" value="yes">Submit</button>
+        </div>
     </form>
 </div>
