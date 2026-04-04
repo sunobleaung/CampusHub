@@ -44,7 +44,7 @@ def init_db():
 
 @app.cli.command('initdb')
 def initdb_command():
-    """Creates the  tables."""
+    """Creates the database tables."""
     init_db()
     print('Initialized the database.')
 
@@ -71,15 +71,21 @@ def login():
         db = get_db()
         cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
+        passwords = [row["password"] for row in logins]
+        if decryptor(passwords[0]) != request.form["password"]:
+            flash("Incorrect Password")
+            return render_template('login.html')
         return render_template('main.html', logins=logins)
     # Create an account
     if request.args.get('from_create'):
         db = get_db()
-        cur = db.execute('INSERT INTO login ("username", "password") VALUES (?, ?);', [request.args.get("username"), request.args.get("password")])
+        encrypted: str = encryptor(request.args.get("password"))
+        cur = db.execute('INSERT INTO login ("username", "password", "account_type") VALUES (?, ?, ?);',
+                         [request.args.get("username"), encrypted, request.args.get("acc_option")])
         logins = cur.fetchall()
         db.commit()
         return render_template('login.html', logins=logins)
-
+    # render page for first time
     return render_template('login.html', logins=[])
 
 @app.route('/create_account', methods=['POST'])
@@ -113,4 +119,34 @@ def profile():
     db = get_db()
     cur = db.execute('SELECT * FROM events')
     events = cur.fetchall()
-    return render_template('profile.html', events=events)
+    return render_template('profile_layout.html', events=events)
+
+def encryptor(password: str) -> str:
+    "Encrypt a string."
+    l: list = list(password)
+    i: int = 0
+    for char in l:
+        a: int = ord(char)
+        a += 5
+        new: str = chr(a)
+        l[i] = new
+        i += 1
+    ret: str = ""
+    for char in l:
+        ret = ret + char
+    return ret
+
+def decryptor(password: str) -> str:
+    "Decrypt a string."
+    l: list = list(password)
+    i: int = 0
+    for char in l:
+        a: int = ord(char)
+        a -= 5
+        new: str = chr(a)
+        l[i] = new
+        i += 1
+    ret: str = ""
+    for char in l:
+        ret = ret + char
+    return ret

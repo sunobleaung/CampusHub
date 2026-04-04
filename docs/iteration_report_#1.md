@@ -10,14 +10,14 @@
   ## Rokin
     - 'Add events list section and placeholder filter UI to main page'
 
-## Noble
-- ### Completed
- - Finished events page route and add page area tried working on login but Lorenz helped finished it
-- ### Not finished
- - Need to edit add events route and events route as they got deleted during git reset
-- ### Issues
- - Database issue. Lorenz fixing it
- 
+# What was completed
+  ## Noble
+  - ### Completed
+    - 'Connect routes to templates and draft event adding structure' 
+  - ### Not finished
+    - ___
+  - ### Issues
+    - Renaming lines 
   ## Lorenz
   - ### Completed
   - 'Set up flask app and initialize project structure'
@@ -59,12 +59,14 @@
       - ___
 
     ## Kevin
-- ### Completed
- - Created base templates (layout, main, login) using Jinja inheritance and added the event category filter UI.
-- ### Not finished
- - Backend logic for filtering and full login authentication is not implemented yet.
-- ### Issues
- - Had some template inheritance structure issues and HTML label association warnings.
+    - ### Completed
+      - Add filter UI to main page
+      - Add HTML layout templates
+    - ### Not finished
+      - ___
+    - ### Issues
+      -___
+      -___
 
 # What was planned but *not* finished
   - Tabs
