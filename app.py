@@ -66,18 +66,22 @@ def close_db(error):
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
-    init_db()
     # Log in with username and password
     if request.method == 'POST':
         db = get_db()
         cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
+        password: str = logins[0]
+        if decryptor(password) is not request.form["password"]:
+            flash("Incorrect Password")
+            return render_template('login.html')
         return render_template('main.html', logins=logins)
     # Create an account
     if request.args.get('from_create'):
         db = get_db()
+        encrypted: str = encryptor(request.args.get("password"))
         cur = db.execute('INSERT INTO login ("username", "password", "account_type") VALUES (?, ?, ?);',
-                         [request.args.get("username"), request.args.get("password"), request.args.get("acc_option")])
+                         [request.args.get("username"), encrypted, request.args.get("acc_option")])
         logins = cur.fetchall()
         db.commit()
         return render_template('login.html', logins=logins)
@@ -116,3 +120,33 @@ def profile():
     cur = db.execute('SELECT * FROM events')
     events = cur.fetchall()
     return render_template('profile.html', events=events)
+
+def encryptor(password: str) -> str:
+    "Encrypt a string."
+    l: list = list(password)
+    i: int = 0
+    for char in l:
+        a: int = ord(char)
+        a += 5
+        new: str = chr(a)
+        l[i] = new
+        i += 1
+    ret: str = ""
+    for char in l:
+        ret = ret + char
+    return ret
+
+def decryptor(password: str) -> str:
+    "Decrypt a string."
+    l: list = list(password)
+    i: int = 0
+    for char in l:
+        a: int = ord(char)
+        a -= 5
+        new: str = chr(a)
+        l[i] = new
+        i += 1
+    ret: str = ""
+    for char in l:
+        ret = ret + char
+    return ret
