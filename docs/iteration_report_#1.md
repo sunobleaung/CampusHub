@@ -30,22 +30,43 @@
     - ___ 
 
   ## Rokin
-  - ### Completed
-    - 'Create HTML templates' 
-  - ### Not finished
-    - ___
-  - ### Issues
-    - ___
 
-  ## Kevin
-  - ### Completed
-    - Add filter UI to main page
-    - Add HTML layout templates
-  - ### Not finished
-    - ___
-  - ### Issues
-    -___
-    -___
+### Completed
+  - Created and structured core HTML templates, ensuring compatibility with layout inheritance   
+  - Fixed multiple rendering and data-passing bugs between backend and templates  
+  - Verified partial user flows:login, add entry etc.
+  - Reviewed templates to ensure correct variables are passed and displayed  
+  - Identified mismatches between schema, routes, and templates  
+  - Began preparing integration testing by mapping dependencies across user flows  
+
+### Not finished
+- Functional category filtering (UI exists but backend logic not fully connected)  
+  - Full integration testing of user flow (blocked by incomplete login and RSVP systems)  
+  - RSVP feature implementation (dependent on login/session system)  
+  - Event detail page (not yet implemented)  
+
+### Issues
+- Login flow incomplete and not properly redirecting authenticated users  
+  - Account creation and login handling inconsistent (mix of GET and POST across templates and backend)  
+  - Backend schema and frontend templates not fully aligned  
+    - Add-event form fields do not fully match database structure  
+  - RSVP and event detail features not implemented, blocking end-to-end testing  
+  - Some routes/pages remain placeholders (e.g., profile page)  
+  - Template inconsistencies (`aside` vs `body` blocks)  
+  - Navigation structure limited and not fully connected  
+  - Merge conflicts caused previously fixed issues to reappear  
+  - Concurrent edits on shared files led to inconsistencies  
+      - ___
+
+    ## Kevin
+    - ### Completed
+      - Add filter UI to main page
+      - Add HTML layout templates
+    - ### Not finished
+      - ___
+    - ### Issues
+      -___
+      -___
 
 # What was planned but *not* finished
   - Tabs
