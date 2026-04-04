@@ -119,7 +119,7 @@ def profile():
     db = get_db()
     cur = db.execute('SELECT * FROM events')
     events = cur.fetchall()
-    return render_template('profile.html', events=events)
+    return render_template('profile_layout.html', events=events)
 
 def encryptor(password: str) -> str:
     "Encrypt a string."

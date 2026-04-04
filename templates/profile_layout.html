@@ -1,25 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Profile</title>
-  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='profile.css') }}">
-</head>
-<body>
-  <div class="page">
-    <h1>Profile</h1>
-    {% block my_interests %}{% endblock %}
-    {% block saved_events %}{% endblock %}
-  </div>
-  <div class="tabs">
-    <ul>
-      <a href="{{ url_for('login') }}">Login</a>
-      <a href="{{ url_for('main') }}">Main</a>
-      <form action="{{ url_for('profile') }}" method="POST">
-        <button type="submit">Profile</button>
-      </form>
-    </ul>
-  </div>
-</body>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='profile.css') }}">
+  </head>
+  <body>
+    <div class="page">
+      <h1>Profile</h1>
+      <img src="static/images/default_image.png" width="50px" height="50px">
+      <!--My Interests-->
+      <label for="flexbox">My Interests</label>
+      <div class="container" id="flexbox">
+        <div class="row">
+          <div class="col-2">
+            Art
+          </div>
+          <div class="col-2">
+            Sports
+          </div>
+          <div class="col-2">
+            Get-together
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-2">
+            Games
+          </div>
+          <div class="col-2">
+            Lecture
+          </div>
+          <div class="col-2">
+            Other
+          </div>
+        </div>
+      </div>
+      <!--Saved Events-->
+      <ul class="events">
+      {% for event in saved_events %}
+        <li><h2>{{ event.title }}</h2>{{ event.words|safe }}</li>
+      {% else %}
+        <li><em>No events here so far</em></li>
+      {% endfor %}
+      </ul>
+    </div>
+    <div class="tabs">
+      <ul>
+        <a href="{{ url_for('login') }}">Logout</a>
+        <a href="{{ url_for('main') }}">Main</a>
+        <form action="{{ url_for('profile') }}" method="POST">
+          <button type="submit">Profile</button>
+        </form>
+      </ul>
+    </div>
+  </body>
 </html>
