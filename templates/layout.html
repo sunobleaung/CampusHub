@@ -17,11 +17,14 @@
     {% block aside %}{% endblock %}
   </div>
 
-    <div class="tabs">
-      <ul>
-        <a href="{{ url_for('login') }}">Login</a>
-        <a href="{{ url_for('main') }}">Main</a>
-      </ul>
-    </div>
+  <div class="tabs">
+    <ul>
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('main') }}">Main</a>
+      <form action="{{ url_for('profile') }}" method="POST">
+        <button type="submit">Profile</button>
+      </form>
+    </ul>
+  </div>
 </body>
 </html>

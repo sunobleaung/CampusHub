@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile</title>
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='profile.css') }}">
+</head>
+<body>
+  <div class="page">
+    <h1>Profile</h1>
+    {% block my_interests %}{% endblock %}
+    {% block saved_events %}{% endblock %}
+  </div>
+  <div class="tabs">
+    <ul>
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('main') }}">Main</a>
+      <form action="{{ url_for('profile') }}" method="POST">
+        <button type="submit">Profile</button>
+      </form>
+    </ul>
+  </div>
+</body>
+</html>
