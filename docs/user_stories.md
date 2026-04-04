@@ -52,8 +52,7 @@ As a student, I'd want a ‘preferences’ section, where I can enter my prefere
     2. Act - Run 'flask run' in CLI. Press preferences button on main page.
     3. Assert - If the button brings us to a page that extends the main page, then test returns true. Otherwise, test returns flase.
 
-As a student, when I click on an event, I want to view detailed information for that event, including time, location, and description, so that I can decide whether the event fits my schedule and interests.
-
+As a student, when I click on an event, I want to view detailed information for that event, including time, location, and description, so that I can decide whether the event fits my schedule and interests. 
   - Priority: 2  
   - Estimate: 1 day | 1 person
   - Confirmation:

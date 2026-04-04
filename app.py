@@ -71,14 +71,13 @@ def login():
         db = get_db()
         cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
-
         return render_template('main.html', logins=logins)
     # Create an account
     if request.args.get('from_create'):
         db = get_db()
         cur = db.execute('INSERT INTO login ("username", "password") VALUES (?, ?);', [request.args.get("username"), request.args.get("password")])
         logins = cur.fetchall()
-
+        db.commit()
         return render_template('login.html', logins=logins)
 
     return render_template('login.html', logins=[])
@@ -95,7 +94,6 @@ def main():
     db = get_db()
     cur = db.execute('select title, words from events;')
     events = cur.fetchall()
-
     #create page
     return render_template('main.html', events=events)
 
