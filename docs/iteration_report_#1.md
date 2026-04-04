@@ -106,9 +106,20 @@
   - As an RSO manager, I want to edit the text present on our live event pages using the RSO tab, so that last minute changes can be made and notified to the RSVPd students
   - As an RSO manager, I want to see a live RSVP count for my event so that I can prepare the right amount of food, chair, materials... etc
   ### Lorenz
+  - As a student, I'd want to filter events by category such as academic, cultural, social, etc. so that I can quickly find events that match my preferences.
   - As a student, I'd want a ‘preferences’ section, where I can enter my preferences so that my events recommendations align with my interests.
   ### Rokin
   - As a student, I want to be able to RSVP to an event with one click so that I can confirm my attendance and receive notifications.
   - As a student, I want to view a list of events I've RSVPed to on my profile so that I can keep track of my upcoming commitments.
   ### Kevin
   - (CSS)
+
+#### Afterthought
+  - Password Encryption
+    - Rokin
+  - Edit Database Schema
+    - Lorenz
+  - Add RSO account creation
+    - Lorenz
+  - Integration Testing
+    - Rokin
