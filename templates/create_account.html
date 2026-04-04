@@ -2,7 +2,19 @@
 <title>CampusHub — Create Account</title>
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='login.css') }}">
 <div class="page">
-    <form method="GET" action="{{ url_for('login') }}">
+    <form method="GET" action="{{ url_for('login') }}" required>
+        <label for="Account Creation">Select the type of account you'd like to create.</label>
+        <fieldset id="Account Creation">
+            <div>
+                <input type="radio" name="acc_option" value="rso" id="RSO Organizer" checked>
+                <label for="RSO Organizer">RSO Organizer</label>
+            </div>
+            <div>
+                <input type="radio" name="acc_option" value="student" id="Student">
+                <label for="Student">Student</label>
+            </div>
+        </fieldset>
+
         <div id="username">
             <label aria-label="Enter Username">Enter Username:</label>
             <input type="text" name="username">

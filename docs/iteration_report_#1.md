@@ -28,6 +28,17 @@
     - ___
   - ### Issues
     - ___ 
+      - ___
+
+    ## Kevin
+    - ### Completed
+      - Add filter UI to main page
+      - Add HTML layout templates
+    - ### Not finished
+      - ___
+    - ### Issues
+      -___
+      -___
 
   ## Rokin
 
@@ -56,17 +67,7 @@
   - Navigation structure limited and not fully connected  
   - Merge conflicts caused previously fixed issues to reappear  
   - Concurrent edits on shared files led to inconsistencies  
-      - ___
 
-    ## Kevin
-    - ### Completed
-      - Add filter UI to main page
-      - Add HTML layout templates
-    - ### Not finished
-      - ___
-    - ### Issues
-      -___
-      -___
 
 # What was planned but *not* finished
   - Tabs

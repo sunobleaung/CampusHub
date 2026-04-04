@@ -44,7 +44,7 @@ def init_db():
 
 @app.cli.command('initdb')
 def initdb_command():
-    """Creates the  tables."""
+    """Creates the database tables."""
     init_db()
     print('Initialized the database.')
 
@@ -66,6 +66,7 @@ def close_db(error):
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
+    init_db()
     # Log in with username and password
     if request.method == 'POST':
         db = get_db()
@@ -75,7 +76,8 @@ def login():
     # Create an account
     if request.args.get('from_create'):
         db = get_db()
-        cur = db.execute('INSERT INTO login ("username", "password") VALUES (?, ?);', [request.args.get("username"), request.args.get("password")])
+        cur = db.execute('INSERT INTO login ("username", "password", "account_type") VALUES (?, ?, ?);',
+                         [request.args.get("username"), request.args.get("password"), request.args.get("acc_option")])
         logins = cur.fetchall()
         db.commit()
         return render_template('login.html', logins=logins)
