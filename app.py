@@ -71,8 +71,8 @@ def login():
         db = get_db()
         cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
-        password: str = logins[0]
-        if decryptor(password) is not request.form["password"]:
+        passwords = [row["password"] for row in logins]
+        if decryptor(passwords[0]) != request.form["password"]:
             flash("Incorrect Password")
             return render_template('login.html')
         return render_template('main.html', logins=logins)
@@ -85,7 +85,7 @@ def login():
         logins = cur.fetchall()
         db.commit()
         return render_template('login.html', logins=logins)
-
+    # render page for first time
     return render_template('login.html', logins=[])
 
 @app.route('/create_account', methods=['POST'])
