@@ -113,6 +113,28 @@ def add_event():
     flash('New event was successfully posted')
     return redirect(url_for('main'))
 
+
+@app.route('/rsvp/<int:event_id>', methods=['POST'])
+def rsvp(event_id):
+    if 'username' not in session:
+        flash('You must be logged in to RSVP.')
+        return redirect(url_for('login'))
+
+    db = get_db()
+
+    try:
+        db.execute(
+            'insert into rsvps (username, event_id) values (?, ?);',
+            [session['username'], event_id]
+        )
+        db.commit()
+        flash('RSVP successful.')
+    except sqlite3.IntegrityError:
+        flash('You already RSVPed to this event.')
+
+    return redirect(url_for('main'))
+
+
 @app.route('/profile', methods=['POST'])
 def profile():
     # get event data, if we really need it
