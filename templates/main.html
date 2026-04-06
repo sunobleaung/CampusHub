@@ -3,6 +3,10 @@
 {% block aside %}
   <h2>Campus Events</h2>
 
+  <div class="aside-wrap">
+    <a href="{{ url_for('add_event') }}" class="btn-add">+ Add Event</a>
+  </div>
+
   <form method="GET" action="{{ url_for('main') }}">
     <label for="category">Filters:</label>
     <select name="category" id="category">
@@ -16,11 +20,14 @@
     <input type="submit" value="Filter">
   </form>
 
-  <ul class="events">
-  {% for event in events %}
-    <li>
-      <h2>{{ event.title }}</h2>
-      {{ event.words|safe }}
+
+  <ul class="events" id="eventsList">
+    {% for event in events %}
+      <li data-cat="{{ event['category'] }}">
+        <h2>{{ event['title'] }}</h2>
+        {% if event['description'] %}<p>{{ event['description'] }}</p>{% endif %}
+        {% if event['event_date'] %}<p>📅 {{ event['event_date'] }}{% if event['event_time'] %} · {{ event['event_time'] }}{% endif %}</p>{% endif %}
+        {% if event['location'] %}<p>📍 {{ event['location'] }}</p>{% endif %}
 
       {% if event.id in user_rsvps %}
         <p><em>You already RSVPed to this event.</em></p>

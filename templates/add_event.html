@@ -1,48 +1,62 @@
 {% extends "layout.html" %}
 {% block aside %}
 
-<div class="add-event">
-  <h2>Add a New Campus Event</h2>
+<div class="form-page">
+  <h2>Add Event</h2>
 
-  <form method="post" action="{{ url_for('add_event') }}" class="add-form">
-    <dl>
-      <dt><label for="title">Event Title</label></dt>
-      <dd><input type="text" id="title" name="title" required></dd>
+  <form method="post" action="{{ url_for('add_event') }}">
 
-      <dt><label for="description">Description</label></dt>
-      <dd><textarea id="description" name="description" rows="4"></textarea></dd>
+    <div class="form-field">
+      <label for="title">Title *</label>
+      <input type="text" id="title" name="title" placeholder="Event name" required>
+    </div>
 
-      <dt><label for="location">Location</label></dt>
-      <dd><input type="text" id="location" name="location" required></dd>
+    <div class="form-field">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" placeholder="What's happening?"></textarea>
+    </div>
 
-      <dt><label for="event_date">Date</label></dt>
-      <dd><input type="date" id="event_date" name="event_date" required></dd>
+    <div class="row-2">
+      <div class="form-field">
+        <label for="event_date">Date *</label>
+        <input type="date" id="event_date" name="event_date" required>
+      </div>
+      <div class="form-field">
+        <label for="event_time">Time</label>
+        <input type="time" id="event_time" name="event_time">
+      </div>
+    </div>
 
-      <dt><label for="event_time">Time</label></dt>
-      <dd><input type="time" id="event_time" name="event_time"></dd>
+    <div class="form-field">
+      <label for="location">Location *</label>
+      <input type="text" id="location" name="location" placeholder="Building, room, etc." required>
+    </div>
 
-      <dt><label for="category">Category</label></dt>
-      <dd>
+    <div class="row-2">
+      <div class="form-field">
+        <label for="category">Category</label>
         <select id="category" name="category">
           <option value="General">General</option>
           <option value="Academic">Academic</option>
           <option value="Social">Social</option>
           <option value="Sports">Sports</option>
           <option value="Career">Career</option>
-          <option value="Arts & Culture">Arts &amp; Culture</option>
-          <option value="Health & Wellness">Health &amp; Wellness</option>
+          <option value="Arts & Culture">Arts & Culture</option>
+          <option value="Health & Wellness">Health & Wellness</option>
           <option value="Club">Club</option>
         </select>
-      </dd>
+      </div>
+      <div class="form-field">
+        <label for="organizer">Organizer</label>
+        <input type="text" id="organizer" name="organizer" placeholder="Club or dept.">
+      </div>
+    </div>
 
-      <dt><label for="organizer">Organizer</label></dt>
-      <dd><input type="text" id="organizer" name="organizer"></dd>
-    </dl>
+    <div class="form-actions">
+      <button type="submit" class="btn-submit">Post Event</button>
+      <a href="{{ url_for('main') }}" class="btn-cancel">Cancel</a>
+    </div>
 
-    <p>
-      <input type="submit" value="Add Event">
-      <a href="{{ url_for('events') }}">Cancel</a>
-    </p>
   </form>
 </div>
 
