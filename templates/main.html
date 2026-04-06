@@ -24,10 +24,10 @@
   <ul class="events" id="eventsList">
     {% for event in events %}
       <li data-cat="{{ event['category'] }}">
-        <h2>{{ event['title'] }}</h2>
+        <h2><a href="{{ url_for('event_detail', event_id=event['id']) }}">{{ event['title'] }}</a></h2>
         {% if event['description'] %}<p>{{ event['description'] }}</p>{% endif %}
-        {% if event['event_date'] %}<p>📅 {{ event['event_date'] }}{% if event['event_time'] %} · {{ event['event_time'] }}{% endif %}</p>{% endif %}
-        {% if event['location'] %}<p>📍 {{ event['location'] }}</p>{% endif %}
+        {% if event['event_date'] %}<p> {{ event['event_date'] }}{% if event['event_time'] %} · {{ event['event_time'] }}{% endif %}</p>{% endif %}
+        {% if event['location'] %}<p> {{ event['location'] }}</p>{% endif %}
 
       {% if event.id in user_rsvps %}
         <p><em>You already RSVPed to this event.</em></p>
