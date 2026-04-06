@@ -66,7 +66,7 @@ Estimated: 10–12 hours
 
 ---
 
-### 2. Backend: Event Data and RSVP Logic (Kevin)
+### 2. Backend: Event Data and RSVP Logic (Rokin)
 
 - Implement event storage and retrieval
 - Add basic RSVP logic
@@ -106,7 +106,7 @@ Estimated: 10–12 hours
 
 ---
 
-### 6. Backend: RSVP Tracking and Count (Kevin)
+### 6. Backend: RSVP Tracking and Count (Rokin)
 
 - Link users and events through RSVP data
 - Add RSVP count logic for management view
