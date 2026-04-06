@@ -98,21 +98,35 @@ def create_account():
 @app.route('/main', methods=['GET', 'POST'])
 def main():
     db = get_db()
-    cur = db.execute('select title, words from events;')
+    cur = db.execute(
+        'SELECT id, title, description, location, event_date, event_time, category, organizer '
+        'FROM events ORDER BY event_date ASC;'
+    )
     events = cur.fetchall()
-
-    #create page
     return render_template('main.html', events=events)
 
-
-@app.route('/add_event', methods=['POST'])
+@app.route('/add_event', methods=['GET', 'POST'])
 def add_event():
-    db = get_db()
-    db.execute('insert into events (title, words) values (?, ?);',
-               [request.form['title'], request.form['words']])
-    db.commit()
-    flash('New event was successfully posted')
-    return redirect(url_for('main'))
+    if request.method == 'POST':
+        db = get_db()
+        db.execute(
+            'INSERT INTO events (title, description, location, event_date, event_time, category, organizer) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?);',
+            [
+                request.form['title'],
+                request.form.get('description', ''),
+                request.form.get('location', ''),
+                request.form.get('event_date', ''),
+                request.form.get('event_time', ''),
+                request.form.get('category', 'General'),
+                request.form.get('organizer', ''),
+            ]
+        )
+        db.commit()
+        flash('New event was successfully posted!')
+        return redirect(url_for('main'))
+    # GET – show the empty form
+    return render_template('add_event.html')
 
 
 @app.route('/rsvp/<int:event_id>', methods=['POST'])
@@ -174,3 +188,4 @@ def decryptor(password: str) -> str:
     for char in l:
         ret = ret + char
     return ret
+

@@ -21,3 +21,20 @@ h2              { font-size: 1.2em; }
 .flash          { background: #CEE5F5; padding: 0.5em;
                   border: 1px solid #AACBE2; }
 .error          { background: #F0D6D6; padding: 0.5em; }
+
+.btn-add {
+position: fixed;
+bottom: 20rem;
+right: 10rem;
+
+padding: .45rem 1rem;
+background-color: lightgreen;
+color: white;
+text-decoration: none;
+box-shadow: 2px 2px 5px gray;
+text-shadow: 2px 2px 8px gray;
+
+border-radius: 4px;
+transition: background .15s;
+}
+.btn-add:hover { background-color: darkgreen; }

@@ -1,8 +1,13 @@
-drop table if exists events;
-create table events (
-  id integer primary key autoincrement,
-  title text not null,
-  words text not null
+DROP TABLE if exists events;
+CREATE TABLE events (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  title       TEXT    NOT NULL,
+  description TEXT,
+  location    TEXT,
+  event_date  TEXT,
+  event_time  TEXT,
+  category    TEXT    DEFAULT 'General',
+  organizer   TEXT
 );
 
 drop table if exists login;
