@@ -128,13 +128,13 @@ def add_event():
     # GET – show the empty form
     return render_template('add_event.html')
 
-@app.route('/event/<int:event_id>')
+@app.route('/main/<int:event_id>')
 def event_detail(event_id):
     db = get_db()
     cur = db.execute('SELECT id, title, description, location, event_date, event_time, category, organizer '
                      'FROM events where id = ?;', [event_id])
     event = cur.fetchone()
-    return render_template('event_detail.html')
+    return render_template('event_detail.html', event=event)
 
 @app.route('/rsvp/<int:event_id>', methods=['POST'])
 def rsvp(event_id):

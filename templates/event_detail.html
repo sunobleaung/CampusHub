@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+
+{% block aside %}
+<div class="detail-page">
+
+  <a href="{{ url_for('main') }}" class="back-link">← Back to events</a>
+
+  <h1>{{ event['title'] }}</h1>
+
+  <div class="detail-meta">
+    {% if event['event_date'] %}
+      <span> {{ event['event_date'] }}{% if event['event_time'] %} at {{ event['event_time'] }}{% endif %}</span>
+    {% endif %}
+    {% if event['location'] %}
+      <span> {{ event['location'] }}</span>
+    {% endif %}
+    {% if event['organizer'] %}
+      <span> {{ event['organizer'] }}</span>
+    {% endif %}
+    {% if event['category'] %}
+      <span><span class="tag">{{ event['category'] }}</span></span>
+    {% endif %}
+  </div>
+
+  {% if event['description'] %}
+    <p class="detail-description">{{ event['description'] }}</p>
+  {% endif %}
+
+  {% if user_rsvps is defined and event['id'] in user_rsvps %}
+    <span class="rsvp-done">RSVPed ✓</span>
+  {% else %}
+    <form method="POST" action="{{ url_for('rsvp', event_id=event['id']) }}">
+      <button type="submit" class="btn-rsvp">RSVP</button>
+    </form>
+  {% endif %}
+
+</div>
+
+{% endblock %}
