@@ -119,6 +119,7 @@ def profile():
     # get saved event data
     db = get_db()
     cur_saved = db.execute('SELECT username, id_of_event FROM saved_events')
+    db.commit()
     saved_events = cur_saved.fetchall()
     return render_template('profile_layout.html', saved_events=saved_events)
 
