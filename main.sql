@@ -12,3 +12,12 @@ create table login (
   password text not null,
   account_type text not null
 );
+
+drop table if exists rsvps;
+create table rsvps (
+  id integer primary key autoincrement,
+  username text not null,
+  event_id integer not null,
+  unique(username, event_id),
+  foreign key(event_id) references events(id)
+);
