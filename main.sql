@@ -13,11 +13,9 @@ create table login (
   account_type text not null
 );
 
-drop table if exists rsvps;
-create table rsvps (
-  id integer primary key autoincrement,
+drop table if exists saved_events;
+create table saved_events (
   username text not null,
-  event_id integer not null,
-  unique(username, event_id),
-  foreign key(event_id) references events(id)
+  id_of_event integer not null
 );
+
