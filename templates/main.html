@@ -3,7 +3,7 @@
 {% block aside %}
   <h2>Campus Events</h2>
 
-  <form method="GET" action="{{ url_for( 'main' ) }}">
+  <form method="GET" action="{{ url_for('main') }}">
     <label for="category">Filters:</label>
     <select name="category" id="category">
       <option value="all">All</option>
@@ -18,7 +18,18 @@
 
   <ul class="events">
   {% for event in events %}
-    <li><h2>{{ event.title }}</h2>{{ event.words|safe }}</li>
+    <li>
+      <h2>{{ event.title }}</h2>
+      {{ event.words|safe }}
+
+      {% if event.id in user_rsvps %}
+        <p><em>You already RSVPed to this event.</em></p>
+      {% else %}
+        <form method="POST" action="{{ url_for('rsvp', event_id=event.id) }}">
+          <button type="submit">RSVP</button>
+        </form>
+      {% endif %}
+    </li>
   {% else %}
     <li><em>No events here so far</em></li>
   {% endfor %}
