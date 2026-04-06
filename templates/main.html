@@ -21,7 +21,7 @@
     <li>
       <h2>{{ event.title }}</h2>
       {{ event.words|safe }}
-
+<!-- I (lorenz) have commented this out because it raises errors.
       {% if event.id in user_rsvps %}
         <p><em>You already RSVPed to this event.</em></p>
       {% else %}
@@ -29,6 +29,7 @@
           <button type="submit">RSVP</button>
         </form>
       {% endif %}
+-->
     </li>
   {% else %}
     <li><em>No events here so far</em></li>

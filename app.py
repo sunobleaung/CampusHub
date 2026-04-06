@@ -72,6 +72,8 @@ def login():
         cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
         passwords = [row["password"] for row in logins]
+        if len(passwords) == 0:
+            raise TypeError("No passwords stored in the database.")
         if decryptor(passwords[0]) != request.form["password"]:
             flash("Incorrect Password")
             return render_template('login.html')
@@ -114,7 +116,7 @@ def add_event():
     flash('New event was successfully posted')
     return redirect(url_for('main'))
 
-
+"""
 @app.route('/rsvp/<int:event_id>', methods=['POST'])
 def rsvp(event_id):
     if 'username' not in session:
@@ -134,7 +136,7 @@ def rsvp(event_id):
         flash('You already RSVPed to this event.')
 
     return redirect(url_for('main'))
-
+"""
 
 @app.route('/profile', methods=['POST'])
 def profile():
