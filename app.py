@@ -156,7 +156,7 @@ def rsvp(event_id):
 
     try:
         db.execute(
-            'insert into rsvps (username, event_id) values (?, ?);',
+            'INSERT INTO rsvps (username, event_id) VALUES (?, ?);',
             [session['username'], event_id]
         )
         db.commit()
