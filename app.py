@@ -72,9 +72,19 @@ def login():
         cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
         passwords = [row["password"] for row in logins]
+
+        if len(passwords) == 0:
+            flash("Username not found")
+            return render_template('login.html')
+
+        if len(passwords) == 0:
+            flash("Username not found")
+            return render_template('login.html')
+
         if decryptor(passwords[0]) != request.form["password"]:
             flash("Incorrect Password")
             return render_template('login.html')
+        session['username'] = request.form["username"]
         return redirect(url_for('main'))
     # Create an account
     if request.args.get('from_create'):
@@ -103,7 +113,17 @@ def main():
         'FROM events ORDER BY event_date ASC;'
     )
     events = cur.fetchall()
-    return render_template('main.html', events=events)
+
+    user_rsvps = set()
+    if 'username' in session:
+        cur2 = db.execute(
+            'SELECT event_id FROM rsvps WHERE username = ?;',
+            [session['username']]
+        )
+        rows = cur2.fetchall()
+        user_rsvps = {row['event_id'] for row in rows}
+
+    return render_template('main.html', events=events, user_rsvps=user_rsvps)
 
 @app.route('/add_event', methods=['GET', 'POST'])
 def add_event():
@@ -131,10 +151,23 @@ def add_event():
 @app.route('/main/<int:event_id>')
 def event_detail(event_id):
     db = get_db()
-    cur = db.execute('SELECT id, title, description, location, event_date, event_time, category, organizer '
-                     'FROM events where id = ?;', [event_id])
+    cur = db.execute(
+        'SELECT id, title, description, location, event_date, event_time, category, organizer '
+        'FROM events WHERE id = ?;',
+        [event_id]
+    )
     event = cur.fetchone()
-    return render_template('event_detail.html', event=event)
+
+    user_rsvps = set()
+    if 'username' in session:
+        cur2 = db.execute(
+            'SELECT event_id FROM rsvps WHERE username = ?;',
+            [session['username']]
+        )
+        rows = cur2.fetchall()
+        user_rsvps = {row['event_id'] for row in rows}
+
+    return render_template('event_detail.html', event=event, user_rsvps=user_rsvps)
 
 @app.route('/rsvp/<int:event_id>', methods=['POST'])
 def rsvp(event_id):
@@ -146,7 +179,7 @@ def rsvp(event_id):
 
     try:
         db.execute(
-            'insert into rsvps (username, event_id) values (?, ?);',
+            'INSERT INTO rsvps (username, event_id) VALUES (?, ?);',
             [session['username'], event_id]
         )
         db.commit()
@@ -159,11 +192,18 @@ def rsvp(event_id):
 
 @app.route('/profile', methods=['POST'])
 def profile():
-    # get saved event data
     db = get_db()
-    cur_saved = db.execute('SELECT username, id_of_event FROM saved_events')
-    db.commit()
-    saved_events = cur_saved.fetchall()
+
+    saved_events = []
+    if 'username' in session:
+        cur = db.execute('''
+            SELECT events.id, events.title, events.description
+            FROM events
+            JOIN rsvps ON events.id = rsvps.event_id
+            WHERE rsvps.username = ?;
+        ''', [session['username']])
+        saved_events = cur.fetchall()
+
     return render_template('profile_layout.html', saved_events=saved_events)
 
 def encryptor(password: str) -> str:
