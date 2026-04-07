@@ -69,7 +69,7 @@ def login():
     # Log in with username and password
     if request.method == 'POST':
         db = get_db()
-        cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
+        cur = db.execute('SELECT password, account_type FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
         passwords = [row["password"] for row in logins]
 
@@ -85,6 +85,7 @@ def login():
             flash("Incorrect Password")
             return render_template('login.html')
         session['username'] = request.form["username"]
+        session['account_type'] = logins[0]['account_type']
         return redirect(url_for('main'))
     # Create an account
     if request.args.get('from_create'):
@@ -127,6 +128,10 @@ def main():
 
 @app.route('/add_event', methods=['GET', 'POST'])
 def add_event():
+    if session.get('account_type') != 'rso':
+        flash('Only RSO account can add events')
+        return redirect(url_for('main'))
+
     if request.method == 'POST':
         db = get_db()
         db.execute(
