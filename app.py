@@ -151,10 +151,23 @@ def add_event():
 @app.route('/main/<int:event_id>')
 def event_detail(event_id):
     db = get_db()
-    cur = db.execute('SELECT id, title, description, location, event_date, event_time, category, organizer '
-                     'FROM events where id = ?;', [event_id])
+    cur = db.execute(
+        'SELECT id, title, description, location, event_date, event_time, category, organizer '
+        'FROM events WHERE id = ?;',
+        [event_id]
+    )
     event = cur.fetchone()
-    return render_template('event_detail.html', event=event)
+
+    user_rsvps = set()
+    if 'username' in session:
+        cur2 = db.execute(
+            'SELECT event_id FROM rsvps WHERE username = ?;',
+            [session['username']]
+        )
+        rows = cur2.fetchall()
+        user_rsvps = {row['event_id'] for row in rows}
+
+    return render_template('event_detail.html', event=event, user_rsvps=user_rsvps)
 
 @app.route('/rsvp/<int:event_id>', methods=['POST'])
 def rsvp(event_id):
