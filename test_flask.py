@@ -1,19 +1,28 @@
 import unittest
 import os
-import app as flaskr
+import app as campus_hub
 import tempfile
 
+"""client testing"""
+def test_index(self):
+    # set up client, test it
+    c = campus_hub.app.test_client()
+    # send a request to index page
+    response = c.get('/')
+    self.assertEqual(response.status_code, 200)
+
+"""Normal tests"""
 class Tests(unittest.TestCase):
     def setUp(self):
-        self.db_fd, flaskr.app.config['DATABASE'] = tempfile.mkstemp()
-        flaskr.app.testing = True
-        self.app = flaskr.app.test_client()
-        with flaskr.app.app_context():
-            flaskr.init_db()
+        self.db_fd, campus_hub.app.config['DATABASE'] = tempfile.mkstemp()
+        campus_hub.app.testing = True
+        self.app = campus_hub.app.test_client()
+        with campus_hub.app.app_context():
+            campus_hub.init_db()
 
     def tearDown(self):
         os.close(self.db_fd)
-        os.unlink(flaskr.app.config['DATABASE'])
+        os.unlink(campus_hub.app.config['DATABASE'])
 
     def create_account(self, username: str, password: str, account_type: str):
         return self.app.post('/create_account', data=dict(
@@ -23,9 +32,9 @@ class Tests(unittest.TestCase):
         ), follow_redirects=True)
 
     def login(self, username: str, password: str):
-        with flaskr.app.app_context():
+        with campus_hub.app.app_context():
             # make sure the username/password is in db to begin with
-            db = flaskr.get_db()
+            db = campus_hub.get_db()
             db.execute("INSERT INTO login (username, password, account_type) VALUES (?, ?, ?)",
                              [username, password, 'student'])
             db.commit()
@@ -35,8 +44,8 @@ class Tests(unittest.TestCase):
             ), follow_redirects=True)
 
     def enter_profile(self):
-        with flaskr.app.app_context():
-            db = flaskr.get_db()
+        with campus_hub.app.app_context():
+            db = campus_hub.get_db()
             cur = db.execute("SELECT username, id_of_event FROM saved_events WHERE username = (?) AND id_of_event = (?)",
                                       ['lorenz', '1'])
             saved_events = cur.fetchone()

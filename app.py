@@ -79,6 +79,7 @@ def login():
         if decryptor(passwords[0]) != request.form["password"]:
             flash("Incorrect Password")
             return render_template('login.html')
+        session['current_user'] = request.form['username']
         return render_template('main.html', logins=logins)
     # Create an account
     if request.args.get('from_create'):
@@ -147,7 +148,17 @@ def profile():
     cur_saved = db.execute('SELECT username, id_of_event FROM saved_events')
     db.commit()
     saved_events = cur_saved.fetchall()
-    return render_template('profile_layout.html', saved_events=saved_events)
+    # get the events which are associated with the current user
+    usernames: list[str] = [row['username'] for row in saved_events]
+    events: list[int] = [row['id_of_event'] for row in saved_events]
+    combinations: dict = {}
+    for i in range(len(usernames)):
+        combinations[usernames[i]] = events[i]
+    saved_ids: list[int] = []
+    for key in list(combinations):
+        if combinations.get('username') == session['username']:
+            saved_ids.append(combinations[key])
+    return render_template('profile_layout.html', saved_events=saved_events, saved_ids=saved_ids)
 
 def encryptor(password: str) -> str:
     "Encrypt a string."
