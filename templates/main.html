@@ -4,7 +4,9 @@
   <h2>Campus Events</h2>
 
   <div class="aside-wrap">
-    <a href="{{ url_for('add_event') }}" class="btn-add">+ Add Event</a>
+    {% if session.get('account_type') == 'rso' %}
+      <a href="{{ url_for('add_event') }}" class="btn-add">+ Add Event</a>
+    {% endif %}
   </div>
 
   <form method="GET" action="{{ url_for('main') }}" class="filter-form">
