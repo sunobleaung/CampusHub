@@ -108,10 +108,21 @@ def create_account():
 @app.route('/main', methods=['GET', 'POST'])
 def main():
     db = get_db()
-    cur = db.execute(
-        'SELECT id, title, description, location, event_date, event_time, category, organizer '
-        'FROM events ORDER BY event_date ASC;'
-    )
+
+    selected_category = request.args.get('category', 'all')
+
+    if selected_category == 'All':
+        cur = db.execute(
+            'SELECT id, title, description, location, event_date, event_time, category, organizer '
+            'FROM events ORDER BY event_date ASC;'
+        )
+    else:
+        cur = db.execute(
+            'SELECT id, title, description, location, event_date, event_time, category, organizer '
+            'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
+            [selected_category]
+        )
+
     events = cur.fetchall()
 
     user_rsvps = set()
@@ -123,7 +134,7 @@ def main():
         rows = cur2.fetchall()
         user_rsvps = {row['event_id'] for row in rows}
 
-    return render_template('main.html', events=events, user_rsvps=user_rsvps)
+    return render_template('main.html', events=events, user_rsvps=user_rsvps, selected_category=selected_category)
 
 @app.route('/add_event', methods=['GET', 'POST'])
 def add_event():
