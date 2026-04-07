@@ -3,16 +3,6 @@ import os
 import app as flaskr
 import tempfile
 
-"""
-import pathlib
-from selenium import webdriver
-
-def file_uri(filename: str):
-    return pathlib.Path(os.path.abspath(filename)).as_uri()
-    
-driver = webdriver.Chrome()
-"""
-
 class Tests(unittest.TestCase):
     def setUp(self):
         self.db_fd, flaskr.app.config['DATABASE'] = tempfile.mkstemp()

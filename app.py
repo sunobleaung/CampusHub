@@ -13,13 +13,15 @@
 import os
 from sqlite3 import dbapi2 as sqlite3
 from flask import Flask, request, g, redirect, url_for, render_template, flash, session
-# from flask_session import Session
+from flask_session import Session
 
 # create application
 app = Flask(__name__)
 
 # configure session
-# Session(app)
+app.config['SESSION_PERMANENT'] = False
+app.config['SESSION_TYPE'] = 'filesystem'
+Session(app)
 
 # Load default config and override config from an environment variable
 app.config.update(dict(
