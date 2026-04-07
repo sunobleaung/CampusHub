@@ -72,9 +72,19 @@ def login():
         cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
         passwords = [row["password"] for row in logins]
+
+        if len(passwords) == 0:
+            flash("Username not found")
+            return render_template('login.html')
+
+        if len(passwords) == 0:
+            flash("Username not found")
+            return render_template('login.html')
+
         if decryptor(passwords[0]) != request.form["password"]:
             flash("Incorrect Password")
             return render_template('login.html')
+        session['username'] = request.form["username"]
         return redirect(url_for('main'))
     # Create an account
     if request.args.get('from_create'):
