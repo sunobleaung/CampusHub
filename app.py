@@ -71,7 +71,7 @@ def login():
     # Log in with username and password
     if request.method == 'POST':
         db = get_db()
-        cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
+        cur = db.execute('SELECT password, account_type FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
         passwords = [row["password"] for row in logins]
         if len(passwords) == 0:
@@ -103,23 +103,84 @@ def create_account():
 @app.route('/main', methods=['GET', 'POST'])
 def main():
     db = get_db()
-    cur = db.execute('select title, words from events;')
+
+    selected_category = request.args.get('category', 'all')
+
+    if selected_category == 'All':
+        cur = db.execute(
+            'SELECT id, title, description, location, event_date, event_time, category, organizer '
+            'FROM events ORDER BY event_date ASC;'
+        )
+    else:
+        cur = db.execute(
+            'SELECT id, title, description, location, event_date, event_time, category, organizer '
+            'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
+            [selected_category]
+        )
+
     events = cur.fetchall()
 
-    #create page
-    return render_template('main.html', events=events)
+    user_rsvps = set()
+    if 'username' in session:
+        cur2 = db.execute(
+            'SELECT event_id FROM rsvps WHERE username = ?;',
+            [session['username']]
+        )
+        rows = cur2.fetchall()
+        user_rsvps = {row['event_id'] for row in rows}
 
+    return render_template('main.html', events=events, user_rsvps=user_rsvps, selected_category=selected_category)
 
-@app.route('/add_event', methods=['POST'])
+@app.route('/add_event', methods=['GET', 'POST'])
 def add_event():
-    db = get_db()
-    db.execute('insert into events (title, words) values (?, ?);',
-               [request.form['title'], request.form['words']])
-    db.commit()
-    flash('New event was successfully posted')
-    return redirect(url_for('main'))
+    if session.get('account_type') != 'rso':
+        flash('Only RSO account can add events')
+        return redirect(url_for('main'))
 
-"""
+    if request.method == 'POST':
+        db = get_db()
+        db.execute(
+            'INSERT INTO events (title, description, location, event_date, event_time, category, organizer) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?);',
+            [
+                request.form['title'],
+                request.form.get('description', ''),
+                request.form.get('location', ''),
+                request.form.get('event_date', ''),
+                request.form.get('event_time', ''),
+                request.form.get('category', 'General'),
+                request.form.get('organizer', ''),
+            ]
+        )
+        db.commit()
+        flash('New event was successfully posted!')
+        return redirect(url_for('main'))
+    # GET – show the empty form
+    return render_template('add_event.html')
+
+@app.route('/main/<int:event_id>')
+def event_detail(event_id):
+    db = get_db()
+    cur = db.execute(
+        'SELECT id, title, description, location, event_date, event_time, category, organizer '
+        'FROM events WHERE id = ?;',
+        [event_id]
+    )
+    event = cur.fetchone()
+    rsvp_count = db.execute('SELECT COUNT(*) as count FROM rsvps WHERE event_id = ?;', [event_id]).fetchone()['count']
+
+    user_rsvps = set()
+    if 'username' in session:
+        cur2 = db.execute(
+            'SELECT event_id FROM rsvps WHERE username = ?;',
+            [session['username']]
+        )
+        rows = cur2.fetchall()
+        user_rsvps = {row['event_id'] for row in rows}
+
+
+    return render_template('event_detail.html', event=event, user_rsvps=user_rsvps, rsvp_count=rsvp_count)
+
 @app.route('/rsvp/<int:event_id>', methods=['POST'])
 def rsvp(event_id):
     if 'username' not in session:
@@ -130,7 +191,7 @@ def rsvp(event_id):
 
     try:
         db.execute(
-            'insert into rsvps (username, event_id) values (?, ?);',
+            'INSERT INTO rsvps (username, event_id) VALUES (?, ?);',
             [session['username'], event_id]
         )
         db.commit()
@@ -139,11 +200,10 @@ def rsvp(event_id):
         flash('You already RSVPed to this event.')
 
     return redirect(url_for('main'))
-"""
+
 
 @app.route('/profile', methods=['POST'])
 def profile():
-    # get saved event data
     db = get_db()
     cur_saved = db.execute('SELECT username, id_of_event FROM saved_events')
     db.commit()
@@ -189,3 +249,4 @@ def decryptor(password: str) -> str:
     for char in l:
         ret = ret + char
     return ret
+

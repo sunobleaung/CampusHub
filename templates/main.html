@@ -3,24 +3,41 @@
 {% block aside %}
   <h2>Campus Events</h2>
 
-  <form method="GET" action="{{ url_for('main') }}">
+  <div class="aside-wrap">
+    {% if session.get('account_type') == 'rso' %}
+      <a href="{{ url_for('add_event') }}" class="btn-add">+ Add Event</a>
+    {% endif %}
+  </div>
+
+  <form method="GET" action="{{ url_for('main') }}" class="filter-form">
     <label for="category">Filters:</label>
     <select name="category" id="category">
-      <option value="all">All</option>
-      <option value="career">Career</option>
-      <option value="sports">Sports</option>
-      <option value="arts">Arts</option>
-      <option value="culture">Culture</option>
-      <option value="freefood">Free food</option>
+      <option value="All" {% if selected_category =='All' %}selected{% endif %}>All</option>
+      <option value="Career" {% if selected_category =='Career' %}selected{% endif %}>Career</option>
+      <option value="Sports" {% if selected_category =='Sports' %}selected{% endif %}>Sports</option>
+      <option value="Arts" {% if selected_category =='Arts' %}selected{% endif %}>Arts</option>
+      <option value="Culture" {% if selected_category =='Culture' %}selected{% endif %}>Culture</option>
+      <option value="Freefood" {% if selected_category =='Freefood' %}selected{% endif %}>Free food</option>
     </select>
     <input type="submit" value="Filter">
   </form>
 
-  <ul class="events">
-  {% for event in events %}
-    <li>
-      <h2>{{ event.title }}</h2>
-      {{ event.words|safe }}
+
+  <ul class="events" id="eventsList">
+    {% for event in events %}
+      <li data-cat="{{ event['category'] }}">
+        <h2><a href="{{ url_for('event_detail', event_id=event['id']) }}">{{ event['title'] }}</a></h2>
+        {% if event['description'] %}<p>{{ event['description']|safe }}</p>{% endif %}
+        {% if event['event_date'] %}<p> {{ event['event_date'] }}{% if event['event_time'] %} · {{ event['event_time'] }}{% endif %}</p>{% endif %}
+        {% if event['location'] %}<p> {{ event['location'] }}</p>{% endif %}
+
+      {% if event.id in user_rsvps %}
+        <p><em>You already RSVPed to this event.</em></p>
+      {% else %}
+        <form method="POST" action="{{ url_for('rsvp', event_id=event.id) }}">
+          <button type="submit">RSVP</button>
+        </form>
+      {% endif %}
     </li>
   {% else %}
     <li><em>No events here so far</em></li>
