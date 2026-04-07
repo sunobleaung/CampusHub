@@ -18,9 +18,10 @@ create table login (
   account_type text not null
 );
 
-drop table if exists saved_events;
-create table saved_events (
+drop table if exists rsvps;
+create table rsvps (
   username text not null,
-  id_of_event integer not null
+  event_id integer not null,
+  unique(username, event_id)
 );
 
