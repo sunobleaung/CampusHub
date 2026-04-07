@@ -192,11 +192,18 @@ def rsvp(event_id):
 
 @app.route('/profile', methods=['POST'])
 def profile():
-    # get saved event data
     db = get_db()
-    cur_saved = db.execute('SELECT username, id_of_event FROM saved_events')
-    db.commit()
-    saved_events = cur_saved.fetchall()
+
+    saved_events = []
+    if 'username' in session:
+        cur = db.execute('''
+            SELECT events.id, events.title, events.description
+            FROM events
+            JOIN rsvps ON events.id = rsvps.event_id
+            WHERE rsvps.username = ?;
+        ''', [session['username']])
+        saved_events = cur.fetchall()
+
     return render_template('profile_layout.html', saved_events=saved_events)
 
 def encryptor(password: str) -> str:

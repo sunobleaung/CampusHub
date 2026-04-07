@@ -39,7 +39,12 @@
       <!--Saved Events-->
       <ul class="events">
       {% for event in saved_events %}
-        <li><h2>{{ event.title }}</h2>{{ event.words|safe }}</li>
+        <li>
+          <h2>{{ event.title }}</h2>
+            {% if event.description %}
+               <p>{{ event.description }}</p>
+            {% endif %}
+        </li>
       {% else %}
         <li><em>No events here so far</em></li>
       {% endfor %}
