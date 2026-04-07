@@ -8,6 +8,7 @@
   <h1>{{ event['title'] }}</h1>
 
   <div class="detail-meta">
+    <span> {{ rsvp_count }} RSVP</span>
     {% if event['event_date'] %}
       <span> {{ event['event_date'] }}{% if event['event_time'] %} at {{ event['event_time'] }}{% endif %}</span>
     {% endif %}

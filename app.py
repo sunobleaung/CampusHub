@@ -157,6 +157,7 @@ def event_detail(event_id):
         [event_id]
     )
     event = cur.fetchone()
+    rsvp_count = db.execute('SELECT COUNT(*) as count FROM rsvps WHERE event_id = ?;', [event_id]).fetchone()['count']
 
     user_rsvps = set()
     if 'username' in session:
@@ -167,7 +168,8 @@ def event_detail(event_id):
         rows = cur2.fetchall()
         user_rsvps = {row['event_id'] for row in rows}
 
-    return render_template('event_detail.html', event=event, user_rsvps=user_rsvps)
+
+    return render_template('event_detail.html', event=event, user_rsvps=user_rsvps, rsvp_count=rsvp_count)
 
 @app.route('/rsvp/<int:event_id>', methods=['POST'])
 def rsvp(event_id):
