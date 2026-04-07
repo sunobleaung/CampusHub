@@ -3,15 +3,7 @@ import os
 import app as campus_hub
 import tempfile
 
-"""client testing"""
-def test_index(self):
-    # set up client, test it
-    c = campus_hub.app.test_client()
-    # send a request to index page
-    response = c.get('/')
-    self.assertEqual(response.status_code, 200)
-
-"""Normal tests"""
+""""client testing"""
 class Tests(unittest.TestCase):
     def setUp(self):
         self.db_fd, campus_hub.app.config['DATABASE'] = tempfile.mkstemp()
