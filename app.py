@@ -109,7 +109,7 @@ def create_account():
 def main():
     db = get_db()
 
-    selected_category = request.args.get('category', 'all')
+    selected_category = request.args.get('category', 'All')
 
     if selected_category == 'All':
         cur = db.execute(

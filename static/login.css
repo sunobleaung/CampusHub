@@ -14,10 +14,10 @@
                        padding: 0.8em; background: white;
                      }
 
-#username_label { margin: 1em auto; padding: 0.4em width: 5em; background: white;
+#username_label { margin: 1em auto; padding: 0.4em; width: 5em; background: white;
 }
 
-#password_label { margin: 1em auto; padding: 0.4em width: 5em; background: white;
+#password_label { margin: 1em auto; padding: 0.4em; width: 5em; background: white;
 }
 
 #username_input { position: relative; left: 42px;
