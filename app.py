@@ -113,7 +113,17 @@ def main():
         'FROM events ORDER BY event_date ASC;'
     )
     events = cur.fetchall()
-    return render_template('main.html', events=events)
+
+    user_rsvps = set()
+    if 'username' in session:
+        cur2 = db.execute(
+            'SELECT event_id FROM rsvps WHERE username = ?;',
+            [session['username']]
+        )
+        rows = cur2.fetchall()
+        user_rsvps = {row['event_id'] for row in rows}
+
+    return render_template('main.html', events=events, user_rsvps=user_rsvps)
 
 @app.route('/add_event', methods=['GET', 'POST'])
 def add_event():
