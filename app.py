@@ -13,13 +13,15 @@
 import os
 from sqlite3 import dbapi2 as sqlite3
 from flask import Flask, request, g, redirect, url_for, render_template, flash, session
-# from flask_session import Session
+from flask_session import Session
 
 # create application
 app = Flask(__name__)
 
 # configure session
-# Session(app)
+app.config['SESSION_PERMANENT'] = False
+app.config['SESSION_TYPE'] = 'filesystem'
+Session(app)
 
 # Load default config and override config from an environment variable
 app.config.update(dict(
@@ -69,23 +71,16 @@ def login():
     # Log in with username and password
     if request.method == 'POST':
         db = get_db()
-        cur = db.execute('SELECT password FROM login WHERE username = (?);', [request.form["username"]])
+        cur = db.execute('SELECT password, account_type FROM login WHERE username = (?);', [request.form["username"]])
         logins: list = cur.fetchall()
         passwords = [row["password"] for row in logins]
-
         if len(passwords) == 0:
-            flash("Username not found")
-            return render_template('login.html')
-
-        if len(passwords) == 0:
-            flash("Username not found")
-            return render_template('login.html')
-
+            raise TypeError("No passwords stored in the database.")
         if decryptor(passwords[0]) != request.form["password"]:
             flash("Incorrect Password")
             return render_template('login.html')
-        session['username'] = request.form["username"]
-        return redirect(url_for('main'))
+        session['current_user'] = request.form['username']
+        return render_template('main.html', logins=logins)
     # Create an account
     if request.args.get('from_create'):
         db = get_db()
@@ -138,6 +133,10 @@ def main():
 
 @app.route('/add_event', methods=['GET', 'POST'])
 def add_event():
+    if session.get('account_type') != 'rso':
+        flash('Only RSO account can add events')
+        return redirect(url_for('main'))
+
     if request.method == 'POST':
         db = get_db()
         db.execute(
@@ -168,6 +167,7 @@ def event_detail(event_id):
         [event_id]
     )
     event = cur.fetchone()
+    rsvp_count = db.execute('SELECT COUNT(*) as count FROM rsvps WHERE event_id = ?;', [event_id]).fetchone()['count']
 
     user_rsvps = set()
     if 'username' in session:
@@ -178,7 +178,8 @@ def event_detail(event_id):
         rows = cur2.fetchall()
         user_rsvps = {row['event_id'] for row in rows}
 
-    return render_template('event_detail.html', event=event, user_rsvps=user_rsvps)
+
+    return render_template('event_detail.html', event=event, user_rsvps=user_rsvps, rsvp_count=rsvp_count)
 
 @app.route('/rsvp/<int:event_id>', methods=['POST'])
 def rsvp(event_id):
@@ -204,18 +205,20 @@ def rsvp(event_id):
 @app.route('/profile', methods=['POST'])
 def profile():
     db = get_db()
-
-    saved_events = []
-    if 'username' in session:
-        cur = db.execute('''
-            SELECT events.id, events.title, events.description
-            FROM events
-            JOIN rsvps ON events.id = rsvps.event_id
-            WHERE rsvps.username = ?;
-        ''', [session['username']])
-        saved_events = cur.fetchall()
-
-    return render_template('profile_layout.html', saved_events=saved_events)
+    cur_saved = db.execute('SELECT username, id_of_event FROM saved_events')
+    db.commit()
+    saved_events = cur_saved.fetchall()
+    # get the events which are associated with the current user
+    usernames: list[str] = [row['username'] for row in saved_events]
+    events: list[int] = [row['id_of_event'] for row in saved_events]
+    combinations: dict = {}
+    for i in range(len(usernames)):
+        combinations[usernames[i]] = events[i]
+    saved_ids: list[int] = []
+    for key in list(combinations):
+        if combinations.get('username') == session['username']:
+            saved_ids.append(combinations[key])
+    return render_template('profile_layout.html', saved_events=saved_events, saved_ids=saved_ids)
 
 def encryptor(password: str) -> str:
     "Encrypt a string."
