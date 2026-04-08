@@ -230,21 +230,12 @@ def profile():
             test.execute('SELECT * FROM rsvps')
         except sqlite3.OperationalError:
             test.execute('create table rsvps ( username text not null, event_id integer not null );')
-
+    # create the context
     db = get_db()
-    cur_saved = db.execute('SELECT username, event_id FROM rsvps')
-    db.commit()
-    rsvps = cur_saved.fetchall()
-    # get the events which are associated with the current user
-    usernames: list[str] = [row['username'] for row in rsvps]
-    events: list[int] = [row['event_id'] for row in rsvps]
-    combinations: dict = {}
-    for i in range(len(usernames)):
-        combinations[usernames[i]] = events[i]
-    event_ids: list[int] = []
-    for key in list(combinations):
-        if combinations.get('username') == session['username']:
-            event_ids.append(combinations[key])
+    cur_saved = db.execute('SELECT (username, event_id) FROM rsvps')
+    cur_ids = db.execute('SELECT event_id FROM rsvps WHERE username = (?)', [session['username']])
+    rsvps: list[list[str]] = cur_saved.fetchall()
+    event_ids: list[int] = cur_ids.fetchall()
     return render_template('profile_layout.html', rsvps=rsvps, event_ids=event_ids)
 
 @app.route('/add_preferences', methods=['GET'])

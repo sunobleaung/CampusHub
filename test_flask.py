@@ -17,56 +17,71 @@ class Tests(unittest.TestCase):
         os.unlink(campus_hub.app.config['DATABASE'])
 
     def create_account(self, username: str, password: str, account_type: str):
-        return self.app.post('/create_account', data=dict(
+        """
+        Simulate account creation.
+        :param username: Used to create account
+        :param password: Used to create account
+        :param account_type: Used to create account
+        :return: a login page, or the page you'd get upon creating an account
+        """
+        # Begin in /, then move to /create_account.
+        c = self.app.post('/create_account')
+        self.assertEqual(c.status_code, 200)
+        # Enter your credentials.
+        db = campus_hub.get_db()
+        db.execute("INSERT INTO login (username, password, account_type) VALUES (?, ?, ?)",
+                   [username, password, account_type])
+        db.commit()
+        # Submit the form, hence going back to /.
+        return self.app.get('/', data=dict(
             username=username,
             password=password,
             account_type=account_type
         ), follow_redirects=True)
 
+    @click.option('--username', default='User')
     def login(self, username: str, password: str):
+        """
+        Simulate POST-request based login.
+        :return: main page, or result of logging in.
+        """
+        # create the context: we already have an account here.
+        credentials: list[str] = []
         with campus_hub.app.app_context():
-            # make sure the username/password is in db to begin with
             db = campus_hub.get_db()
-            db.execute("INSERT INTO login (username, password, account_type) VALUES (?, ?, ?)",
-                             [username, password, 'student'])
-            db.commit()
-            return self.app.post('/', data=dict(
-                username=username,
-                password=password
-            ), follow_redirects=True)
+            cur = db.execute('SELECT (username, password) FROM login WHERE username = (?)',
+                             [username])
+            row: list = cur.fetchone()
+            credentials = row
+            self.assertEqual(credentials[0], username)
+            self.assertEqual(credentials[1], password)
+        c = self.create_account(credentials[0], credentials[1], credentials[2])
+        self.assertEqual(c.status_code, 200)
+        # Enter username and password from login.
+        # Submit the form, thus taking us to /main.
+        click.echo(f'{username} has logged in.')
+        return self.app.post('/main', data=dict(
+            username=row[0],
+            password=row[1]
+        ), follow_redirects=True)
 
     @click.option('--username', default='lorenz')
-    def login_then_create_account(self, username: str, password: str, account_type: str):
-        with campus_hub.app.app_context():
-            # enter login, make sure page loads
-            c = self.app.post('/', data=dict(
-                username=username,
-                password=password
-            ), follow_redirects=True)
-            self.assertEqual(c.status_code, 200)
-            assert b'Don\'t have an account?' in c.data
-            # enter create_account page and submit data, thus going back to /
-            c1 = self.app.post('/create_account', data=dict(
-                username=username,
-                password=password,
-                account_type=account_type
-            ), follow_redirects=True)
-            self.assertEqual(c1.status_code, 200)
-            # login with created username & password, make sure main page loads
-            c2 = self.login(username, password)
-            self.assertEqual(c2.status_code, 200)
-            click.echo(f'{username} has been logged in.')
-
-    @click.option('--username', default='lorenz')
-    def enter_profile(self):
-        """Enter profile page."""
-        with self.app.session_transaction() as session:
-            assert session.get('current_user') is not None
-            click.echo(f'{session.get('current_user')} has been logged in.')
+    def enter_profile(self, client):
+        """
+        Enter profile page.
+        :param client: A main page. Requisite for entering the profile page
+        :return: profile page
+        """
+        assert client.path == '/main'
+        username = client.request.form['username']
+        db = campus_hub.get_db()
+        cur = db.execute("SELECT * FROM rspvs WHERE username = (?)", [username])
+        rsvps: list[list[str]] = cur.fetchall()
+        # From main page, click on the profile tab.
         with campus_hub.app.app_context():
             db = campus_hub.get_db()
             cur = db.execute("SELECT username, event_id FROM rsvps WHERE username = (?) AND event_id = (?)",
-                                      ['lorenz', '1'])
+                                      [username, '1'])
             rsvps = cur.fetchone()
             return self.app.post('/profile', data=dict(
                 rsvps=rsvps
@@ -120,7 +135,7 @@ class Tests(unittest.TestCase):
         """Test if only accounts that have the rso tag
         can add an event."""
         # test rso account
-        self.login_then_create_account('lorenz', 'hunter', 'rso')
+        self.create_account_then_login('lorenz', 'hunter', 'rso')
         self.enter_profile()
         c = self.app.post('/add_event', data=dict(
             title='<Hello>',
@@ -134,14 +149,15 @@ class Tests(unittest.TestCase):
         assert c.status_code == 200
 
         # test student account
-        self.login_then_create_account('su noble', 'aung', 'student')
+        self.create_account_then_login('su noble', 'aung', 'student')
         self.enter_profile()
         c = self.app.post('/add_event')
         assert c.status_code != 200
 
     def test_add_preferences(self):
         """Test the ability to add a preference"""
-        self.login_then_create_account('rokin', 'prottoy', 'rso')
+        # create context
+        self.create_account_then_login('rokin', 'prottoy', 'rso')
         self.enter_profile()
         c = self.app.get('/add_preference', data=dict(
             preference="lecture"
@@ -157,6 +173,18 @@ class Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+def thing(rsvps):
+    usernames: list[str] = [row['username'] for row in rsvps]
+    events: list[int] = [row['event_id'] for row in rsvps]
+    combinations: dict = {}
+    for i in range(len(usernames)):
+        combinations[usernames[i]] = events[i]
+    event_ids: list[int] = []
+    for key in list(combinations):
+        if combinations.get('username') == session['username']:
+            event_ids.append(combinations[key])
+    pass
 
 
     def test_rsvp(self):
