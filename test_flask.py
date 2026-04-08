@@ -85,21 +85,22 @@ class Tests(unittest.TestCase):
         ), follow_redirects=True)
         # assert b'su noble' in rv1.data
 
-        with flaskr.app.app_context():
-            db = flaskr.get_db()
+        with campus_hub.app.app_context():
+            db = campus_hub.get_db()
             row = db.execute("SELECT username, event_id FROM rsvps WHERE username = 'lorenz'")
 #            assert b'1' in row.data
+
 
 if __name__ == "__main__":
     unittest.main()
 
 
     def test_rsvp(self):
-        with flaskr.app.app_context():
-            db = flaskr.get_db()
+        with campus_hub.app.app_context():
+            db = campus_hub.get_db()
             db.execute(
                 "INSERT INTO login (username, password, account_type) VALUES (?, ?, ?)",
-                ['rokin', flaskr.encryptor('pass123'), 'student']
+                ['rokin', campus_hub.encryptor('pass123'), 'student']
             )
             db.execute(
                 "INSERT INTO events (title, description, location, event_date, event_time, category, organizer) VALUES (?, ?, ?, ?, ?, ?, ?)",

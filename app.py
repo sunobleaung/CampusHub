@@ -68,6 +68,11 @@ def close_db(error):
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
+    with get_db() as test:
+        try:
+            test.execute('SELECT * FROM login')
+        except sqlite3.OperationalError:
+            init_db()
     # Log in with username and password
     if request.method == 'POST':
         db = get_db()
@@ -75,7 +80,8 @@ def login():
         logins: list = cur.fetchall()
         passwords = [row["password"] for row in logins]
         if len(passwords) == 0:
-            raise TypeError("No passwords stored in the database.")
+            flash("No accounts have been created yet.")
+            return redirect(url_for('login'))
         if decryptor(passwords[0]) != request.form["password"]:
             flash("Incorrect Password")
             return render_template('login.html')
