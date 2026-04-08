@@ -13,7 +13,7 @@
 import os
 from sqlite3 import dbapi2 as sqlite3
 from flask import Flask, request, g, redirect, url_for, render_template, flash, session
-from flask_session import Session
+# from flask_session import Session
 
 # create application
 app = Flask(__name__)
@@ -21,7 +21,7 @@ app = Flask(__name__)
 # configure session
 app.config['SESSION_PERMANENT'] = False
 app.config['SESSION_TYPE'] = 'filesystem'
-Session(app)
+# Session(app)
 
 # Load default config and override config from an environment variable
 app.config.update(dict(
@@ -79,8 +79,9 @@ def login():
         if decryptor(passwords[0]) != request.form["password"]:
             flash("Incorrect Password")
             return render_template('login.html')
-        session['current_user'] = request.form['username']
-        return render_template('main.html', logins=logins)
+        session['username'] = request.form['username']
+        session['account_type'] = logins[0]['account_type']
+        return redirect(url_for('main'))
     # Create an account
     if request.args.get('from_create'):
         db = get_db()
