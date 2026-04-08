@@ -15,24 +15,36 @@
       <div class="container" id="flexbox">
         <div class="row">
           <div class="col-2">
-            <input type="checkbox" aria-label="Lecture"> Lecture
-          </div>
-          <div class="col-4">
-            <input type="checkbox" aria-label="Sports"> Sports
+            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
+              <button type="submit" aria-label="Lecture" class="preference" value="lecture">Lecture</button>
+            </form>
           </div>
           <div class="col-2">
-            <input type="checkbox" aria-label="Get-together"> Get-together
+            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
+              <button type="submit" aria-label="Games" class="preference" value="games">Games</button>
+            </form>
+          </div>
+          <div class="col-2">
+            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
+              <button type="submit" aria-label="Career" class="preference" value="career">Career</button>
+            </form>
           </div>
         </div>
         <div class="row">
           <div class="col-2">
-            <input type="checkbox" aria-label="Games"> Games
+            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
+              <button type="submit" aria-label="Sport" class="preference" value="sport">Sport</button>
+            </form>
           </div>
           <div class="col-2">
-            <input type="checkbox" aria-label="Lecture"> Lecture
+            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
+              <button type="submit" aria-label="Community" class="preference" value="community">Community</button>
+            </form>
           </div>
           <div class="col-2">
-            <input type="checkbox" aria-label="Career"> Career
+            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
+              <button type="submit" aria-label="Clubs" class="preference" value="clubs">Clubs</button>
+            </form>
           </div>
         </div>
       </div>
@@ -56,13 +68,13 @@
     <div class="tabs">
       <ul>
         <form action="{{ url_for('login') }}" method="POST">
-          <button type="submit" aria-label="Logout">Logout</button>
+          <button type="submit" aria-label="Logout" class="button">Logout</button>
         </form>
         <form action="{{ url_for('main') }}" method="POST">
-          <button type="submit" aria-label="Main Page">Main Page</button>
+          <button type="submit" aria-label="Main Page" class="button">Main Page</button>
         </form>
         <form action="{{ url_for('profile') }}" method="POST">
-          <button type="submit" aria-label="Profile" disabled>Profile</button>
+          <button type="submit" aria-label="Profile" class="button" disabled>Profile</button>
         </form>
         {% if session.get('account_type') == 'rso' %}
           <form action="{{ url_for('add_event') }}" method="POST">

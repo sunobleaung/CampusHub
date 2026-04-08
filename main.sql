@@ -24,3 +24,9 @@ create table rsvps (
   event_id integer not null,
   unique(username, event_id)
 );
+
+drop table if exists preferences;
+create table preferences (
+    username text not null,
+    preference text not null
+);

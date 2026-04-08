@@ -55,10 +55,14 @@ class Tests(unittest.TestCase):
             # login with created username & password, make sure main page loads
             c2 = self.login(username, password)
             self.assertEqual(c2.status_code, 200)
-            click.echo(f'{username}')
+            click.echo(f'{username} has been logged in.')
 
+    @click.option('--username', default='lorenz')
     def enter_profile(self):
         """Enter profile page."""
+        with self.app.session_transaction() as session:
+            assert session.get('current_user') is not None
+            click.echo(f'{session.get('current_user')} has been logged in.')
         with campus_hub.app.app_context():
             db = campus_hub.get_db()
             cur = db.execute("SELECT username, event_id FROM rsvps WHERE username = (?) AND event_id = (?)",
@@ -67,6 +71,7 @@ class Tests(unittest.TestCase):
             return self.app.post('/profile', data=dict(
                 rsvps=rsvps
             ), follow_redirects=True)
+
 
     def add_event(self):
         pass
@@ -114,10 +119,41 @@ class Tests(unittest.TestCase):
     def test_rso_only(self):
         """Test if only accounts that have the rso tag
         can add an event."""
+        # test rso account
         self.login_then_create_account('lorenz', 'hunter', 'rso')
         self.enter_profile()
+        c = self.app.post('/add_event', data=dict(
+            title='<Hello>',
+            description='<strong>HTML</strong> allowed here',
+            location='Test Location',
+            event_date='2026-04-06',
+            event_time='12:00',
+            category='General',
+            organizer='Test Organizer'
+        ), follow_redirects=True)
+        assert c.status_code == 200
 
+        # test student account
+        self.login_then_create_account('su noble', 'aung', 'student')
+        self.enter_profile()
+        c = self.app.post('/add_event')
+        assert c.status_code != 200
 
+    def test_add_preferences(self):
+        """Test the ability to add a preference"""
+        self.login_then_create_account('rokin', 'prottoy', 'rso')
+        self.enter_profile()
+        c = self.app.get('/add_preference', data=dict(
+            preference="lecture"
+        ), follow_redirects=True)
+        assert c.status_code == 200
+        # is it in the database?
+        with campus_hub.app.app_context():
+            db = campus_hub.get_db()
+            cur = db.execute('SELECT * FROM preferences WHERE username = (?) AND preference = (?)',
+                             ['rokin', 'lecture'])
+            row: list = cur.fetchone()
+            assert len(row) > 0
 
 if __name__ == "__main__":
     unittest.main()

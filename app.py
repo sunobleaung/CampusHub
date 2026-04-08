@@ -247,6 +247,23 @@ def profile():
             event_ids.append(combinations[key])
     return render_template('profile_layout.html', rsvps=rsvps, event_ids=event_ids)
 
+@app.route('/add_preferences', methods=['GET'])
+def add_preferences():
+    """Enables the user to select their preferences and add to a database."""
+    # if correct table hasn't been created, do so.
+    with get_db() as test:
+        try:
+            test.execute('SELECT * FROM preferences')
+        except sqlite3.OperationalError:
+            test.execute('create table preferences ( username text not null, preference text not null );')
+    # Insert preference into database, return to profile_layout.
+    db = get_db()
+    db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
+               [session['current_user'] ,request.args.get('preference')])
+    db.commit()
+    return redirect(url_for('profile_layout.html'))
+
+
 def encryptor(password: str) -> str:
     "Encrypt a string."
     l: list = list(password)
