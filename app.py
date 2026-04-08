@@ -68,6 +68,11 @@ def close_db(error):
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
+    """
+    Login to main page
+    :return:
+    """
+    # If the database hasn't been initialized, do so
     with get_db() as test:
         try:
             test.execute('SELECT * FROM login')
@@ -80,10 +85,10 @@ def login():
         logins: list = cur.fetchall()
         passwords = [row["password"] for row in logins]
         if len(passwords) == 0:
-            flash("No accounts have been created yet.")
+            flash("Create an account to login.")
             return redirect(url_for('login'))
         if decryptor(passwords[0]) != request.form["password"]:
-            flash("Incorrect Password")
+            flash("Incorrect Password.")
             return render_template('login.html')
         session['current_user'] = request.form['username']
         return render_template('main.html', logins=logins)
@@ -101,6 +106,7 @@ def login():
 
 @app.route('/create_account', methods=['POST'])
 def create_account():
+    """Create an account. Only available from /login"""
     db = get_db()
     cur = db.execute('SELECT * FROM login;')
     logins = cur.fetchall()
@@ -108,6 +114,8 @@ def create_account():
 
 @app.route('/main', methods=['GET', 'POST'])
 def main():
+    """The main page. Root of the program
+    """
     db = get_db()
 
     selected_category = request.args.get('category', 'all')
@@ -139,6 +147,8 @@ def main():
 
 @app.route('/add_event', methods=['GET', 'POST'])
 def add_event():
+    """Add an event to the event register.
+    These appear in /main and /profile."""
     if session.get('account_type') != 'rso':
         flash('Only RSO account can add events')
         return redirect(url_for('main'))
@@ -210,21 +220,32 @@ def rsvp(event_id):
 
 @app.route('/profile', methods=['POST'])
 def profile():
+    """
+    Display the user's rsvp'ed events, preferences, and user image.
+    :return:
+    """
+    # if correct table hasn't been created, do so.
+    with get_db() as test:
+        try:
+            test.execute('SELECT * FROM rsvps')
+        except sqlite3.OperationalError:
+            test.execute('create table rsvps ( username text not null, event_id integer not null );')
+
     db = get_db()
-    cur_saved = db.execute('SELECT username, id_of_event FROM saved_events')
+    cur_saved = db.execute('SELECT username, event_id FROM rsvps')
     db.commit()
-    saved_events = cur_saved.fetchall()
+    rsvps = cur_saved.fetchall()
     # get the events which are associated with the current user
-    usernames: list[str] = [row['username'] for row in saved_events]
-    events: list[int] = [row['id_of_event'] for row in saved_events]
+    usernames: list[str] = [row['username'] for row in rsvps]
+    events: list[int] = [row['event_id'] for row in rsvps]
     combinations: dict = {}
     for i in range(len(usernames)):
         combinations[usernames[i]] = events[i]
-    saved_ids: list[int] = []
+    event_ids: list[int] = []
     for key in list(combinations):
         if combinations.get('username') == session['username']:
-            saved_ids.append(combinations[key])
-    return render_template('profile_layout.html', saved_events=saved_events, saved_ids=saved_ids)
+            event_ids.append(combinations[key])
+    return render_template('profile_layout.html', rsvps=rsvps, event_ids=event_ids)
 
 def encryptor(password: str) -> str:
     "Encrypt a string."

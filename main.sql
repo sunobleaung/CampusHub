@@ -24,4 +24,3 @@ create table rsvps (
   event_id integer not null,
   unique(username, event_id)
 );
-

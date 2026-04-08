@@ -1,13 +1,18 @@
 {% extends "login_layout.html" %}
 {% block body %}
+
     <div class="page">
+        {% for message in get_flashed_messages() %}
+          <div class="flash">{{ message }}</div>
+        {% endfor %}
+
         <form method="POST">
             <div id="username">
-                <label for="username_input">Enter Username:</label>
+                <label for="username_input" aria-label="Enter Username">Enter Username:</label>
                 <input id="username_input" type="text" name="username">
             </div>
             <div id="password">
-                <label for="password_input">Enter Password:</label>
+                <label for="password_input" aria-label="Enter Password">Enter Password:</label>
                 <input id="password_input" type="password" name="password">
             </div>
 
@@ -19,8 +24,8 @@
 
     <div class="create_account_page">
         <form method="POST" action="{{ url_for('create_account') }}">
-            <label>Don't have an account?</label>
-            <button type="submit">Create one.</button>
+            <label aria-label="Don't have an account?">Don't have an account?</label>
+            <button type="submit" aria-label="Create one.">Create one.</button>
         </form>
     </div>
 {% endblock %}

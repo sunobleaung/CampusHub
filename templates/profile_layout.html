@@ -8,31 +8,31 @@
   </head>
   <body>
     <div class="page">
-      <h1>Profile</h1>
-      <img src="static/images/default_image.png" width="50px" height="50px" id="profile_image">
+      <h1 aria-label="Profile">Profile</h1>
+      <img src="static/images/default_user.png" width="50px" height="50px" id="profile_image">
       <!--My Interests-->
-      <label for="flexbox">My Interests</label>
+      <label for="flexbox" aria-label="My Interests">My Interests</label>
       <div class="container" id="flexbox">
         <div class="row">
           <div class="col-2">
-            <input type="checkbox"> Lecture
+            <input type="checkbox" aria-label="Lecture"> Lecture
           </div>
           <div class="col-4">
-            <input type="checkbox"> Sports
+            <input type="checkbox" aria-label="Sports"> Sports
           </div>
           <div class="col-2">
-            <input type="checkbox"> Get-together
+            <input type="checkbox" aria-label="Get-together"> Get-together
           </div>
         </div>
         <div class="row">
           <div class="col-2">
-            <input type="checkbox"> Games
+            <input type="checkbox" aria-label="Games"> Games
           </div>
           <div class="col-2">
-            <input type="checkbox"> Lecture
+            <input type="checkbox" aria-label="Lecture"> Lecture
           </div>
           <div class="col-2">
-            <input type="checkbox"> Career
+            <input type="checkbox" aria-label="Career"> Career
           </div>
         </div>
       </div>
@@ -41,21 +41,34 @@
       {% for event in saved_events %}
         {% for id in saved_ids %}
           {% if id == event.id %}
-            <li><h2>{{ event.title }}</h2>{{ event.words|safe }}</li>
+            <li aria-label="{{ event.words }}">
+              <h2 aria-label="{{ event.title }}">{{ event.title }}</h2>
+              {{ event.words|safe }}
+            </li>
           {% endif %}
         {% endfor %}
       {% else %}
-        <li><em>No events here so far</em></li>
+        <li aria-label="No events here so far"><em>No events here so far</em></li>
       {% endfor %}
       </ul>
     </div>
+    <!--Tabs appear on the right side.-->
     <div class="tabs">
       <ul>
-        <a href="{{ url_for('login') }}">Logout</a>
-        <a href="{{ url_for('main') }}">Main</a>
-        <form action="{{ url_for('profile') }}" method="POST">
-          <button type="submit">Profile</button>
+        <form action="{{ url_for('login') }}" method="POST">
+          <button type="submit" aria-label="Logout">Logout</button>
         </form>
+        <form action="{{ url_for('main') }}" method="POST">
+          <button type="submit" aria-label="Main Page">Main Page</button>
+        </form>
+        <form action="{{ url_for('profile') }}" method="POST">
+          <button type="submit" aria-label="Profile" disabled>Profile</button>
+        </form>
+        {% if session.get('account_type') == 'rso' %}
+          <form action="{{ url_for('add_event') }}" method="POST">
+            <button type="submit" aria-label="Add Event" class="btn-add">Add event</button>
+          </form>
+        {% endif %}
       </ul>
     </div>
   </body>

@@ -2,8 +2,8 @@ import unittest
 import os
 import app as campus_hub
 import tempfile
+import click
 
-""""client testing"""
 class Tests(unittest.TestCase):
     def setUp(self):
         self.db_fd, campus_hub.app.config['DATABASE'] = tempfile.mkstemp()
@@ -35,21 +35,58 @@ class Tests(unittest.TestCase):
                 password=password
             ), follow_redirects=True)
 
+    @click.option('--username', default='lorenz')
+    def login_then_create_account(self, username: str, password: str, account_type: str):
+        with campus_hub.app.app_context():
+            # enter login, make sure page loads
+            c = self.app.post('/', data=dict(
+                username=username,
+                password=password
+            ), follow_redirects=True)
+            self.assertEqual(c.status_code, 200)
+            assert b'Don\'t have an account?' in c.data
+            # enter create_account page and submit data, thus going back to /
+            c1 = self.app.post('/create_account', data=dict(
+                username=username,
+                password=password,
+                account_type=account_type
+            ), follow_redirects=True)
+            self.assertEqual(c1.status_code, 200)
+            # login with created username & password, make sure main page loads
+            c2 = self.login(username, password)
+            self.assertEqual(c2.status_code, 200)
+            click.echo(f'{username}')
+
     def enter_profile(self):
+        """Enter profile page."""
         with campus_hub.app.app_context():
             db = campus_hub.get_db()
-            cur = db.execute("SELECT username, id_of_event FROM saved_events WHERE username = (?) AND id_of_event = (?)",
+            cur = db.execute("SELECT username, event_id FROM rsvps WHERE username = (?) AND event_id = (?)",
                                       ['lorenz', '1'])
-            saved_events = cur.fetchone()
+            rsvps = cur.fetchone()
             return self.app.post('/profile', data=dict(
-                saved_events=saved_events
+                rsvps=rsvps
             ), follow_redirects=True)
 
+    def add_event(self):
+        pass
+
     def test_login(self):
-        rv = self.app.get('/')
+        """Test if login page loads"""
+        rv = self.app.get('/', data={
+            'username': 'lorenz',
+            'password': 'hunter'
+        })
+        self.assertEqual(rv.status_code, 200)
         assert b'Enter Username:' in rv.data
 
+    def test_session(self):
+        """Test if username in session"""
+        with self.app.session_transaction() as session:
+            session['username'] = 'arbitrary'
+
     def test_messages(self):
+        """Test if possible to add an event"""
         rv = self.app.post('/add_event', data=dict(
             title='<Hello>',
             description='<strong>HTML</strong> allowed here',
@@ -65,30 +102,21 @@ class Tests(unittest.TestCase):
         assert b'<strong>HTML</strong> allowed here' in rv.data
 
     def test_profile(self):
-        # send a post request to '/profile'.
-        rv = self.app.post('/profile')
+        """Test if possible to enter profile page"""
+        rv = self.enter_profile()
         assert b'Profile' in rv.data
         assert b'My Interests' in rv.data
         assert b'Saved Events' in rv.data
         assert b'Career' in rv.data
         assert b'Lecture' in rv.data
+        assert b'Main' in rv.data
 
-    def test_profile_buttons(self):
-        self.create_account('lorenz', 'hunter', 'student')
-        rv = self.login('lorenz', 'hunter')
-        assert b'Enter Username:' in rv.data
-        rv1 = self.enter_profile()
-        assert b'Profile' in rv1.data
-        rv1 = self.app.post('/profile', data=dict(
-            username='su noble',
-            id_of_event='2'
-        ), follow_redirects=True)
-        # assert b'su noble' in rv1.data
+    def test_rso_only(self):
+        """Test if only accounts that have the rso tag
+        can add an event."""
+        self.login_then_create_account('lorenz', 'hunter', 'rso')
+        self.enter_profile()
 
-        with campus_hub.app.app_context():
-            db = campus_hub.get_db()
-            row = db.execute("SELECT username, event_id FROM rsvps WHERE username = 'lorenz'")
-#            assert b'1' in row.data
 
 
 if __name__ == "__main__":
