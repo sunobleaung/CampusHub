@@ -8,7 +8,7 @@
 </head>
 <body>
   <div class="page">
-    <h1>CampusHub</h1>
+    <h1><a href="{{ url_for('main') }}">CampusHub</a></h1>
 
     {% for message in get_flashed_messages() %}
       <div class="flash">{{ message }}</div>
@@ -20,7 +20,7 @@
   <div class="tabs">
     <ul>
       <a href="{{ url_for('login') }}">Login</a>
-      <a href="{{ url_for('main') }}">Main</a>
+<!--      <a href="{{ url_for('main') }}">Main</a>-->
       <form action="{{ url_for('profile') }}" method="POST">
         <button type="submit">Profile</button>
       </form>
