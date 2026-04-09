@@ -5,21 +5,21 @@
 
   <a href="{{ url_for('main') }}" class="back-link">← Back to events</a>
 
-  <h1>{{ event['title'] }}</h1>
+  <h2>{{ event['title'] }}</h2>
 
   <div class="detail-meta">
     <span> {{ rsvp_count }} RSVP</span>
     {% if event['event_date'] %}
-      <span> {{ event['event_date'] }}{% if event['event_time'] %} at {{ event['event_time'] }}{% endif %}</span>
+      <span> On {{ event['event_date'] }}{% if event['event_time'] %} at {{ event['event_time'] }}{% endif %}</span>
     {% endif %}
     {% if event['location'] %}
-      <span> {{ event['location'] }}</span>
+      <span> Location: {{ event['location'] }}</span>
     {% endif %}
     {% if event['organizer'] %}
-      <span> {{ event['organizer'] }}</span>
+      <span> Organizer: {{ event['organizer'] }}</span>
     {% endif %}
     {% if event['category'] %}
-      <span><span class="tag">{{ event['category'] }}</span></span>
+      <span><span class="tag">Category: {{ event['category'] }}</span></span>
     {% endif %}
   </div>
 
