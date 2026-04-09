@@ -50,6 +50,7 @@ input[type="text"], input[type=password] {
 
 /*button*/
 button {
+    cursor: pointer;
     width: 100%;
     padding: 10px;
     background: #1f6f6d;
@@ -66,6 +67,15 @@ button {
 
 #create_account_text {
     color: #6f7f73;
+}
+
+#create_account_text button {
+    color: steelblue;
+}
+
+#create_account_text button:hover {
+    text-decoration: underline;
+    color: darkblue;
 }
 
 /*Linking button*/
