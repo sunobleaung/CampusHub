@@ -1,27 +1,85 @@
-.page           { margin: 2em auto; width: 35em; border: 5px solid #ccc;
-                  padding: 0.8em; background: white;
-                }
-#username       { position: relative; margin: 1em auto;
+body {
+    font-family: sans-serif;
+    background: #f3f4f1;
 }
 
-#password       { position: relative; top: 20px; margin: 1em auto;
-                }
-
-#submit         { position: relative; top: 20px; margin: 1em auto;
+/* Login box */
+.page {
+    width: 300px;
+    margin: 100px auto;
+    padding: 20px;
+    background: white;
+    border: 2px solid #d6ddd6;
+    border-radius: 10px;
 }
 
-.create_account_page { margin: 2em auto; width: 35em; border: 5px solid #ccc;
-                       padding: 0.8em; background: white;
-                     }
-
-#username_label { margin: 1em auto; padding: 0.4em; width: 5em; background: white;
+.page h2 {
+    text-align: center;
 }
 
-#password_label { margin: 1em auto; padding: 0.4em; width: 5em; background: white;
+/*Title*/
+.subtitle {
+    text-align: center;
+    color: #6f7f73;
+    font-size: 14px;
+    margin-bottom: 20px;
 }
 
-#username_input { position: relative; left: 42px;
+#username, #password, #submit {
+    margin-bottom: 15px;
 }
 
-#password_input { position: relative; left: 50px;
+label {
+    display: block;
+    margin-bottom: 5px;
+    color: #4f5f52;
+    margin-top: 10px;
+}
+
+#username label, #password label {
+    display: none;
+}
+
+input[type="text"], input[type=password] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #c7d2c7;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+/*button*/
+button {
+    width: 100%;
+    padding: 10px;
+    background: #1f6f6d;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+.create_account_page {
+    width: 300px;
+    margin: 10px auto;
+    text-align: center;
+}
+
+#create_account_text {
+    color: #6f7f73;
+}
+
+/*Linking button*/
+.create_account_page button {
+    background: none;
+    color: #7f9b6a;
+    border: none;
+}
+
+.flash {
+    width: 300px;
+    margin: 20px auto;
+    padding: 10px;
+    background: #e5f1ee;
+    border: 1px solid #bdd4ce;
+    text-align: center;
 }
