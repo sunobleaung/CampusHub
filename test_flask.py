@@ -2,8 +2,8 @@ import unittest
 import os
 import app as campus_hub
 import tempfile
+import click
 
-""""client testing"""
 class Tests(unittest.TestCase):
     def setUp(self):
         self.db_fd, campus_hub.app.config['DATABASE'] = tempfile.mkstemp()
@@ -17,39 +17,100 @@ class Tests(unittest.TestCase):
         os.unlink(campus_hub.app.config['DATABASE'])
 
     def create_account(self, username: str, password: str, account_type: str):
-        return self.app.post('/create_account', data=dict(
+        """
+        Simulate account creation.
+        :param username: Used to create account
+        :param password: Used to create account
+        :param account_type: Used to create account
+        :return: a login page, or the page you'd get upon creating an account
+        """
+        # Begin in /, then move to /create_account.
+        c = self.app.post('/create_account')
+        self.assertEqual(c.status_code, 200)
+        # Enter your credentials.
+        with campus_hub.app.app_context():
+            db = campus_hub.get_db()
+            db.execute("INSERT INTO login (username, password, account_type) VALUES (?, ?, ?)",
+                       [username, password, account_type])
+            db.commit()
+        # Submit the form, hence going back to /.
+        return self.app.get('/', data=dict(
             username=username,
             password=password,
             account_type=account_type
         ), follow_redirects=True)
 
-    def login(self, username: str, password: str):
+    @click.option('--username', default='User')
+    def login(self, client):
+        """
+        Simulate POST-request based login.
+        :return: main page, or result of logging in.
+        """
+        assert client.request.path == '/'
+        username = client.request.args.get('username')
+        password = client.request.args.get('password')
+        # create the context: we already have an account here.
+        credentials: list[str] = []
         with campus_hub.app.app_context():
-            # make sure the username/password is in db to begin with
             db = campus_hub.get_db()
-            db.execute("INSERT INTO login (username, password, account_type) VALUES (?, ?, ?)",
-                             [username, password, 'student'])
-            db.commit()
-            return self.app.post('/', data=dict(
-                username=username,
-                password=password
-            ), follow_redirects=True)
+            cur = db.execute('SELECT (username, password) FROM login WHERE username = (?)',
+                             [username])
+            row: list = cur.fetchone()
+            credentials = row
+            self.assertEqual(credentials[0], username)
+            self.assertEqual(credentials[1], password)
+        c = self.create_account(credentials[0], credentials[1], credentials[2])
+        self.assertEqual(c.status_code, 200)
+        # Enter username and password from login.
+        # Submit the form, thus taking us to /main.
+        click.echo(f'{username} has logged in.')
+        return self.app.post('/main', data=dict(
+            username=row[0],
+            password=row[1]
+        ), follow_redirects=True)
 
-    def enter_profile(self):
+    @click.option('--username', default='lorenz')
+    def enter_profile(self, client):
+        """
+        Enter profile page.
+        :param client: A main page. Requisite for entering the profile page
+        :return: profile page
+        """
+        # create the context.
+        assert client.request.path == '/main'
+        username = client.request.form['username']
         with campus_hub.app.app_context():
             db = campus_hub.get_db()
-            cur = db.execute("SELECT username, id_of_event FROM saved_events WHERE username = (?) AND id_of_event = (?)",
-                                      ['lorenz', '1'])
-            saved_events = cur.fetchone()
-            return self.app.post('/profile', data=dict(
-                saved_events=saved_events
-            ), follow_redirects=True)
+            cur_saved = db.execute('SELECT (username, event_id) FROM rsvps')
+            cur_ids = db.execute('SELECT event_id FROM rsvps WHERE username = (?)', [username])
+            rsvps: list[list[str]] = cur_saved.fetchall()
+            event_ids: list[int] = cur_ids.fetchall()
+        # From main page, click on the profile tab.
+        click.echo(f'{username} has entered the profile page.')
+        return self.app.post('/profile', data=dict(
+            rsvps=rsvps,
+            event_ids=event_ids
+        ), follow_redirects=True)
+
+    def add_event(self):
+        pass
 
     def test_login(self):
-        rv = self.app.get('/')
-        assert b'Enter Username:' in rv.data
+        """Test if login page loads and if it can get to main"""
+        c = self.create_account('lorenz', 'hunter', 'rso')
+        self.assertEqual(c.status_code, 200)
+        assert b'Enter Username:' in c.data
+        c = self.login('lorenz', 'hunter')
+        self.assertEqual(c.status_code, 200)
+        assert b'CampusHub:' in c.data
+
+    def test_session(self):
+        """Test if username in session"""
+        with self.app.session_transaction() as session:
+            session['username'] = 'arbitrary'
 
     def test_messages(self):
+        """Test if possible to add an event"""
         rv = self.app.post('/add_event', data=dict(
             title='<Hello>',
             description='<strong>HTML</strong> allowed here',
@@ -65,41 +126,76 @@ class Tests(unittest.TestCase):
         assert b'<strong>HTML</strong> allowed here' in rv.data
 
     def test_profile(self):
-        # send a post request to '/profile'.
-        rv = self.app.post('/profile')
-        assert b'Profile' in rv.data
-        assert b'My Interests' in rv.data
-        assert b'Saved Events' in rv.data
-        assert b'Career' in rv.data
-        assert b'Lecture' in rv.data
+        """Test profile page."""
+        c = self.create_account('lorenz', 'hunter', 'rso')
+        c_login = self.login(c)
+        c_profile = self.enter_profile(c_login)
+        assert c_profile.request.form['rsvps'] is not None
+        assert c_profile.request.form['event_ids'] is not None
+        assert b'Profile' in c_profile.data
+        assert b'My Interests' in c_profile.data
+        assert b'Saved Events' in c_profile.data
+        assert b'Career' in c_profile.data
+        assert b'Lecture' in c_profile.data
+        assert b'Main' in c_profile.data
 
-    def test_profile_buttons(self):
-        self.create_account('lorenz', 'hunter', 'student')
-        rv = self.login('lorenz', 'hunter')
-        assert b'Enter Username:' in rv.data
-        rv1 = self.enter_profile()
-        assert b'Profile' in rv1.data
-        rv1 = self.app.post('/profile', data=dict(
-            username='su noble',
-            id_of_event='2'
+    def test_rso_only(self):
+        """Test if only accounts that have the rso tag
+        can add an event."""
+        # test rso account
+        c = self.create_account('lorenz', 'hunter', 'rso')
+        c_login = self.login(c)
+        assert c_login.request.form['username'] is not None
+        assert c_login.request.form['password'] is not None
+        c = self.app.post('/add_event', data=dict(
+            title='<Hello>',
+            description='<strong>HTML</strong> allowed here',
+            location='Test Location',
+            event_date='2026-04-06',
+            event_time='12:00',
+            category='General',
+            organizer='Test Organizer'
         ), follow_redirects=True)
-        # assert b'su noble' in rv1.data
+        assert c.status_code == 200
 
-        with flaskr.app.app_context():
-            db = flaskr.get_db()
-            row = db.execute("SELECT username, event_id FROM rsvps WHERE username = 'lorenz'")
-#            assert b'1' in row.data
+        # test student account
+        c = self.create_account('su noble', 'aung', 'student')
+        c_login = self.login(c)
+        c_profile = self.enter_profile(c_login)
+        assert c_profile.request.form['rsvps'] is not None
+        assert c_profile.request.form['event_ids'] is not None
+        c = self.app.post('/add_event')
+        assert c.status_code != 200
+
+    def test_add_preferences(self):
+        """Test the ability to add a preference"""
+        # create context
+        c = self.create_account('rokin', 'prottoy', 'student')
+        c_login = self.login(c)
+        assert c_login.request.form['username'] is not None
+        assert c_login.request.form['password'] is not None
+        c = self.app.get('/add_preference', data=dict(
+            preference="lecture"
+        ), follow_redirects=True)
+        assert c.status_code == 200
+        # is it in the database?
+        with campus_hub.app.app_context():
+            db = campus_hub.get_db()
+            cur = db.execute('SELECT * FROM preferences WHERE username = (?) AND preference = (?)',
+                             ['rokin', 'lecture'])
+            row: list = cur.fetchone()
+            assert len(row) > 0
 
 if __name__ == "__main__":
     unittest.main()
 
 
     def test_rsvp(self):
-        with flaskr.app.app_context():
-            db = flaskr.get_db()
+        with campus_hub.app.app_context():
+            db = campus_hub.get_db()
             db.execute(
                 "INSERT INTO login (username, password, account_type) VALUES (?, ?, ?)",
-                ['rokin', flaskr.encryptor('pass123'), 'student']
+                ['rokin', campus_hub.encryptor('pass123'), 'student']
             )
             db.execute(
                 "INSERT INTO events (title, description, location, event_date, event_time, category, organizer) VALUES (?, ?, ?, ?, ?, ?, ?)",
