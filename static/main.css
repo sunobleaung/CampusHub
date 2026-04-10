@@ -2,6 +2,7 @@ body            { display: flex; font-family: sans-serif; background: #eee; }
 a, h1, h2       { color: #377BA8; }
 h1, h2          { font-family: 'Georgia', serif; margin: 0; }
 h1              { border-bottom: 2px solid #eee; text-align: center; }
+h1 a            { text-decoration: none; color: #377BA8}
 h2              { font-size: 1.2em; }
 
 .page           { margin: 2em auto; width: 70em; border: 5px solid #ccc;
@@ -24,7 +25,7 @@ h2              { font-size: 1.2em; }
 .button         { width: 10em; height: 10em;
                 }
 
-/*Do not touch this CSS - Noble worked hard and really likes this */
+/*Add button css*/
 .btn-add {
 position: fixed;
 bottom: 3rem;
@@ -41,3 +42,81 @@ border-radius: 4px;
 transition: background .15s;
 }
 .btn-add:hover { background-color: darkgreen; }
+
+/*Event details page*/
+.detail-page {
+    margin: 1.5rem auto;
+    padding: 0 1rem
+}
+
+.back-link {
+    display: inline-block;
+    font-size: .85rem;
+    color: blue
+    text-decoration: none;
+    margin-bottom: 1.25rem
+}
+.back-link:hover {
+    color: darkblue
+}
+
+.detail-page h1 {
+    font-size: 1.5rem
+    font-weight: 600;
+    color: #377BA8;
+    margin: 0 0 1rem;
+    padding-bottom: .75rem;
+    boder-bottomL 1px solid black;
+}
+
+.detail-meta {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
+    font-size: .9rem;
+    color: #555;
+}
+
+.detail-meta span {
+    display: flex;
+    align-item: center;
+    gap: .35rem;
+}
+
+.tag {
+    display: inline-block;
+    padding: .2rem .65rem;
+    font-size: .75rem;
+    border-radius: 3px;
+    background: #f0f0f0;
+    color: #555;
+}
+
+.detail-description {
+    font-size: .95rem;
+    color: black;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.btn-rsvp {
+    padding: .6rem 1.4rem;
+    background: black;
+    color: white;
+    font-size: .88rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer:
+    transition: background .15s
+}
+
+.btn-rsvp:hover {
+    background: gray
+}
+
+.rsvp-done {
+    font-size: .88rem;
+    color: darkgray;
+    font-style: italic;
+}
