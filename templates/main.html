@@ -13,11 +13,12 @@
     <label for="category">Filters:</label>
     <select name="category" id="category">
       <option value="All" {% if selected_category =='All' %}selected{% endif %}>All</option>
+      <option value="General" {% if selected_category =='General' %}selected{% endif %}>General</option>
       <option value="Career" {% if selected_category =='Career' %}selected{% endif %}>Career</option>
       <option value="Sports" {% if selected_category =='Sports' %}selected{% endif %}>Sports</option>
-      <option value="Arts" {% if selected_category =='Arts' %}selected{% endif %}>Arts</option>
-      <option value="Culture" {% if selected_category =='Culture' %}selected{% endif %}>Culture</option>
-      <option value="Freefood" {% if selected_category =='Freefood' %}selected{% endif %}>Free food</option>
+      <option value="Arts-Culture" {% if selected_category =='Arts-Culture' %}selected{% endif %}>Arts-Culture</option>
+      <option value="Social" {% if selected_category =='Social' %}selected{% endif %}>Social</option>
+      <option value="Free-food" {% if selected_category =='Free-food' %}selected{% endif %}>Free-food</option>
     </select>
     <input type="submit" value="Filter">
   </form>
@@ -26,7 +27,7 @@
   <ul class="events" id="eventsList">
     {% for event in events %}
       <li data-cat="{{ event['category'] }}">
-        <h2><a href="{{ url_for('event_detail', event_id=event['id']) }}">{{ event['title'] }}</a></h2>
+        <h2><a href="{{ url_for('event_detail', event_id=event.id) }}">{{ event['title'] }}</a></h2>
         {% if event['description'] %}<p>{{ event['description']|safe }}</p>{% endif %}
         {% if event['event_date'] %}<p> {{ event['event_date'] }}{% if event['event_time'] %} · {{ event['event_time'] }}{% endif %}</p>{% endif %}
         {% if event['location'] %}<p> {{ event['location'] }}</p>{% endif %}
