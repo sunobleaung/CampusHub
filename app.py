@@ -68,6 +68,16 @@ def close_db(error):
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
+    """
+    Login to main page
+    :return:
+    """
+    # If the database hasn't been initialized, do so
+    with get_db() as test:
+        try:
+            test.execute('SELECT * FROM login')
+        except sqlite3.OperationalError:
+            init_db()
     # Log in with username and password
     if request.method == 'POST':
         db = get_db()
@@ -75,9 +85,10 @@ def login():
         logins: list = cur.fetchall()
         passwords = [row["password"] for row in logins]
         if len(passwords) == 0:
-            raise TypeError("No passwords stored in the database.")
+            flash("Create an account to login.")
+            return redirect(url_for('login'))
         if decryptor(passwords[0]) != request.form["password"]:
-            flash("Incorrect Password")
+            flash("Incorrect Password.")
             return render_template('login.html')
         session['username'] = request.form['username']
         session['account_type'] = logins[0]['account_type']
@@ -96,6 +107,7 @@ def login():
 
 @app.route('/create_account', methods=['POST'])
 def create_account():
+    """Create an account. Only available from /login"""
     db = get_db()
     cur = db.execute('SELECT * FROM login;')
     logins = cur.fetchall()
@@ -103,6 +115,8 @@ def create_account():
 
 @app.route('/main', methods=['GET', 'POST'])
 def main():
+    """The main page. Root of the program
+    """
     db = get_db()
 
     selected_category = request.args.get('category', 'All')
@@ -134,6 +148,8 @@ def main():
 
 @app.route('/add_event', methods=['GET', 'POST'])
 def add_event():
+    """Add an event to the event register.
+    These appear in /main and /profile."""
     if session.get('account_type') != 'rso':
         flash('Only RSO account can add events')
         return redirect(url_for('main'))
@@ -205,21 +221,40 @@ def rsvp(event_id):
 
 @app.route('/profile', methods=['POST'])
 def profile():
+    """
+    Display the user's rsvp'ed events, preferences, and user image.
+    :return:
+    """
+    # if correct table hasn't been created, do so.
+    with get_db() as test:
+        try:
+            test.execute('SELECT * FROM rsvps')
+        except sqlite3.OperationalError:
+            test.execute('create table rsvps ( username text not null, event_id integer not null );')
+    # create the context
     db = get_db()
-    cur_saved = db.execute('SELECT username, id_of_event FROM saved_events')
+    cur_saved = db.execute('SELECT (username, event_id) FROM rsvps')
+    cur_ids = db.execute('SELECT event_id FROM rsvps WHERE username = (?)', [session['username']])
+    rsvps: list[list[str]] = cur_saved.fetchall()
+    event_ids: list[int] = cur_ids.fetchall()
+    return render_template('profile_layout.html', rsvps=rsvps, event_ids=event_ids)
+
+@app.route('/add_preferences', methods=['GET'])
+def add_preferences():
+    """Enables the user to select their preferences and add to a database."""
+    # if correct table hasn't been created, do so.
+    with get_db() as test:
+        try:
+            test.execute('SELECT * FROM preferences')
+        except sqlite3.OperationalError:
+            test.execute('create table preferences ( username text not null, preference text not null );')
+    # Insert preference into database, return to profile_layout.
+    db = get_db()
+    db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
+               [session['current_user'] ,request.args.get('preference')])
     db.commit()
-    saved_events = cur_saved.fetchall()
-    # get the events which are associated with the current user
-    usernames: list[str] = [row['username'] for row in saved_events]
-    events: list[int] = [row['id_of_event'] for row in saved_events]
-    combinations: dict = {}
-    for i in range(len(usernames)):
-        combinations[usernames[i]] = events[i]
-    saved_ids: list[int] = []
-    for key in list(combinations):
-        if combinations.get('username') == session['username']:
-            saved_ids.append(combinations[key])
-    return render_template('profile_layout.html', saved_events=saved_events, saved_ids=saved_ids)
+    return redirect(url_for('profile_layout.html'))
+
 
 def encryptor(password: str) -> str:
     "Encrypt a string."
