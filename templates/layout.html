@@ -19,11 +19,12 @@
 
   <div class="tabs">
     <ul>
-      <a href="{{ url_for('login') }}">Login</a>
-<!--      <a href="{{ url_for('main') }}">Main</a>-->
-      <form action="{{ url_for('profile') }}" method="POST">
-        <button type="submit">Profile</button>
-      </form>
+      <li><a href="{{ url_for('login') }}">Sign Out</a></li>
+      <li>
+        <form action="{{ url_for('profile') }}" method="POST">
+          <button type="submit">Profile</button>
+        </form>
+      </li>
     </ul>
   </div>
 </body>
