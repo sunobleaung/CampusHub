@@ -17,7 +17,6 @@ class Tests(unittest.TestCase):
         os.close(self.db_fd)
         os.unlink(campus_hub.app.config['DATABASE'])
 
-
     def create_account(self, username: str, password: str, account_type: str):
         """
         Simulate account creation.
