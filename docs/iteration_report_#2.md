@@ -9,6 +9,8 @@
   - Integration testing for profile page, ability to rsvp, and the differences in priveledge 
   - for rso and student accounts
   ## Kevin
+  - Complete overall styling for all web pages.
+  - Fix filter UI bug for Add-Culture filter.
 
   ## Rokin
 
@@ -71,11 +73,13 @@ Expected to finish remaining parts by 4/10 night
 
   ## Kevin
   - ### Completed
-
+    - Improved styling for login, create account, and main events page (including event list and navigation bar)
+    - Implemented backend-connected category filter so events update based on selected category
   - ### Not finished
-    - ___
+    - Styling for profile page, add logo and work on styling issues caused by merge conflict.
   - ### Issues
-    -___
+    - Filter UI not working for Add-Culture
+    - Styling difference after merge conflict.
 
 # What was planned but *not* finished
   - Cannot filter based on preferences
@@ -112,4 +116,4 @@ Expected to finish remaining parts by 4/10 night
   ### Rokin
   - Mentioned above. We're in the final process, so not working on new features.
   ### Kevin
-  -
+  - Filter UI and CSS styling across all pages.
