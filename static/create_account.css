@@ -1,11 +1,99 @@
-.page           { margin: 2em auto; width: 35em; border: 5px solid #ccc;
-                  padding: 0.8em; background: white;
-                }
-#username       { position: relative;
+body {
+    font-family: sans-serif;
+    background: #f3f4f1;
 }
 
-#password       { position: relative; top: 20px;
-                }
+/*Create account box*/
+.page {
+    width: 320px;
+    margin: 100px auto;
+    padding: 20px;
+    background: white;
+    border: 2px solid #d6ddd6;
+    border-radius: 10px;
+}
 
-#submit         { position: relative; top: 20px;
+.page h2 {
+    text-align: center;
+    color: #1f6f6d;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #6f7f73;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+#username, #password, #submit {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    color: #4f5f52;
+    margin-top: 10px;
+}
+
+input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #c7d2c7;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+button {
+    cursor: pointer;
+    width: 100%;
+    padding: 10px;
+    background: #1f6f6d;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+.flash {
+    width: 320px;
+    margin: 20px auto;
+    padding: 10px;
+    background: #e5f1ee;
+    border: 1px solid #bdd4ce;
+    text-align: center;
+}
+
+#account_type {
+    margin-bottom: 15px;
+}
+
+#account_type label {
+    display: block;
+    margin-bottom: 5px;
+    margin-top: 0;
+}
+
+#account_type div {
+    margin-top: 5px;
+}
+
+#account_type div label {
+    display: inline;
+    margin-left: 5px;
+}
+
+#signin {
+    margin-top: 10px;
+    text-align: center;
+}
+
+#signin a {
+    text-decoration: none;
+    color: #7f9b6a;
+    font-size: 14px;
+}
+
+#signin a:hover {
+    text-decoration: underline;
 }
