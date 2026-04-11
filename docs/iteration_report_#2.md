@@ -2,7 +2,9 @@
 
 # What each person was responsible for accomplishing
   ## Noble
-  -
+* Events details page and add events button
+* Make it so that only RSO accounts can add events
+
   ## Lorenz
   - Complete profile page, including the ability to add preferences
   - Encrypt and decrypt passwords
@@ -18,11 +20,15 @@
 # What was completed
   ## Noble
   - ### Completed
-    - ___
+    - Completed event details page and add events button
+    - Helped with some css for add events button
+    - Made it so that only RSOs can add event
   - ### Not finished
-    - ___
+    - Still helping with css
+    - Will help with integration testing
+    - Accessability
   - ### Issues
-    - ___ 
+    - Merge conflicts kept messing with events detail and add button but has been fixed
   ## Lorenz
   - ### Completed
     - Completed profile page rendering and ability to add preferences to database
@@ -112,7 +118,7 @@ Expected to finish remaining parts by 4/10 night
 
 ## Who will be responsible for which user stories in the coming iteration.
   ### Noble
-  -
+  - Last iterations and stories. Finals
   ### Lorenz
   - Last Iteration
   ### Rokin
