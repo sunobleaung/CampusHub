@@ -33,13 +33,42 @@
 
   ## Rokin
 
-  ### Completed
+## Rokin
 
+### Completed
+- Implemented core RSVP functionality:
+  - Linked users to events in the database
+  - Created RSVP route with duplicate prevention
+  - Added RSVP button to both main page and event detail page
+  - Displayed RSVP state (already RSVPed vs button)
+- Added RSVP-related testing
+- Fixed multiple failing tests (test_messages, test_profile)
+- Aligned schema, backend, and templates after RSVP integration
+- Fixed rendering issues (especially description + HTML handling)
+- Passed correct data between routes and templates (events, RSVP state, etc.)
+- Continued reviewing templates to ensure expected variables are correctly used
+- Helped stabilize the app after merge/refactor issues
 
-  ### Not finished
+### Not finished
+- Un-RSVP functionality (still working on removing RSVP)
+- Profile page fully reflecting RSVP data cleanly
+- Some testing issues still being figured out
+- Full end-to-end integration testing
 
+### Issues
+- Testing breaking due to schema and field mismatches
+- Login/session flow still not fully reliable, affecting RSVP behavior
+- Some inconsistencies between routes, templates, and database structure
+- Debugging took longer due to earlier merge conflicts and refactoring
+- Integration testing partially blocked by incomplete flows
 
-  ### Issues
+### In progress / next steps
+- Working on Un-RSVP button and logic
+- Fix remaining test issues and edge cases
+- Do full integration testing across all flows (login - event - RSVP - profile)
+- Clean up remaining inconsistencies between frontend and backend
+
+Expected to finish remaining parts by 4/10 night
   - ___ 
 
   ## Kevin
@@ -83,6 +112,6 @@
   ### Lorenz
   - Last Iteration
   ### Rokin
-  -
+  - Mentioned above. We're in the final process, so not working on new features.
   ### Kevin
   -
