@@ -4,6 +4,7 @@ import app as campus_hub
 import tempfile
 import click
 
+
 class Tests(unittest.TestCase):
     def setUp(self):
         self.db_fd, campus_hub.app.config['DATABASE'] = tempfile.mkstemp()
@@ -15,6 +16,7 @@ class Tests(unittest.TestCase):
     def tearDown(self):
         os.close(self.db_fd)
         os.unlink(campus_hub.app.config['DATABASE'])
+
 
     def create_account(self, username: str, password: str, account_type: str):
         """
@@ -28,17 +30,28 @@ class Tests(unittest.TestCase):
         c = self.app.post('/create_account')
         self.assertEqual(c.status_code, 200)
         # Enter your credentials.
-        with campus_hub.app.app_context():
+        with (campus_hub.app.app_context()):
             db = campus_hub.get_db()
             db.execute("INSERT INTO login (username, password, account_type) VALUES (?, ?, ?)",
                        [username, password, account_type])
             db.commit()
-        # Submit the form, hence going back to /.
-        return self.app.get('/', data=dict(
-            username=username,
-            password=password,
-            account_type=account_type
-        ), follow_redirects=True)
+            cur = db.execute('SELECT * FROM login')
+            # get data out
+            login = cur.fetchall()
+            username_col = ','.join([row['username'] for row in login])
+            login_string = ','.join(['username', username_col])
+            password_col = ','.join([row['password'] for row in login])
+            login_string = ','.join([login_string, 'password', password_col])
+            acc_col = ','.join([row['account_type'] for row in login])
+            login_string = ','.join([login_string, 'account_type', acc_col])
+            # Submit the form, hence going back to /. Also submit the database
+            return self.app.get('/', data=dict(
+                username=username,
+                password=password,
+                account_type=account_type,
+                return_string=login_string
+            ), follow_redirects=True)
+
 
     @click.option('--username', default='User')
     def login(self, client):
@@ -46,27 +59,44 @@ class Tests(unittest.TestCase):
         Simulate POST-request based login.
         :return: main page, or result of logging in.
         """
-        assert client.request.path == '/'
-        username = client.request.args.get('username')
-        password = client.request.args.get('password')
-        # create the context: we already have an account here.
-        credentials: list[str] = []
+        username = client.request.form['username']
+        password = client.request.form['password']
+        account_type = client.request.form['account_type']
+        # unpack
+        assert type(client.request.form['return_string']) is str
+        print(f"in login; requests={client.request.form['return_string']}")
+        login_string = client.request.form['return_string']
         with campus_hub.app.app_context():
             db = campus_hub.get_db()
-            cur = db.execute('SELECT (username, password) FROM login WHERE username = (?)',
-                             [username])
-            row: list = cur.fetchone()
-            credentials = row
-            self.assertEqual(credentials[0], username)
-            self.assertEqual(credentials[1], password)
-        c = self.create_account(credentials[0], credentials[1], credentials[2])
+            login_list = login_string.split(',')
+            usernames = login_list[login_list.index('username'):login_list.index('password')]
+            passwords = login_list[login_list.index('password'):login_list.index('account_type')]
+            account_types = login_list[login_list.index('account_type'):len(login_list)]
+            for i in range(len(usernames)):
+                db.execute('INSERT INTO login (username, password, account_type) VALUES (?, ?, ?)',
+                            [usernames[i], passwords[i], account_types[i]])
+                db.commit()
+            cur = db.execute('SELECT * FROM login')
+            login = cur.fetchall()
+            assert login is not None
+            assert client.request.path == '/'
+            # pack up
+            username_col = ','.join([row['username'] for row in login])
+            login_string = ','.join(['username', username_col])
+            password_col = ','.join([row['password'] for row in login])
+            login_string = ','.join([login_string, 'password', password_col])
+            acc_col = ','.join([row['account_type'] for row in login])
+            login_string = ','.join([login_string, 'account_type', acc_col])
+        # create the context; we already have an account here.
+        c = self.create_account(username, password, account_type)
         self.assertEqual(c.status_code, 200)
         # Enter username and password from login.
         # Submit the form, thus taking us to /main.
         click.echo(f'{username} has logged in.')
         return self.app.post('/main', data=dict(
-            username=row[0],
-            password=row[1]
+            username=username,
+            password=password,
+            return_string=login_string
         ), follow_redirects=True)
 
     @click.option('--username', default='lorenz')
@@ -76,21 +106,42 @@ class Tests(unittest.TestCase):
         :param client: A main page. Requisite for entering the profile page
         :return: profile page
         """
-        # create the context.
-        assert client.request.path == '/main'
         username = client.request.form['username']
+        # unpack
+        login_string = client.request.form['return_string']
         with campus_hub.app.app_context():
             db = campus_hub.get_db()
-            cur_saved = db.execute('SELECT (username, event_id) FROM rsvps')
+            login_list = login_string.split(',')
+            usernames = login_list[login_list.index('username'):login_list.index('password')]
+            passwords = login_list[login_list.index('password'):login_list.index('account_type')]
+            account_types = login_list[login_list.index('account_type'):len(login_list)]
+            for i in range(len(usernames)):
+                db.execute('INSERT INTO login (username, password, account_type) VALUES (?, ?, ?)',
+                            [usernames[i], passwords[i], account_types[i]])
+                db.commit()
+            # create the context.
+            assert client.request.path == '/main'
+            db = campus_hub.get_db()
+            cur_saved = db.execute('SELECT username, event_id FROM rsvps')
             cur_ids = db.execute('SELECT event_id FROM rsvps WHERE username = (?)', [username])
             rsvps: list[list[str]] = cur_saved.fetchall()
             event_ids: list[int] = cur_ids.fetchall()
-        # From main page, click on the profile tab.
-        click.echo(f'{username} has entered the profile page.')
-        return self.app.post('/profile', data=dict(
-            rsvps=rsvps,
-            event_ids=event_ids
-        ), follow_redirects=True)
+            # pack up
+            username_col = ','.join([row['username'] for row in rsvps])
+            rsvps_string = ','.join(['username', username_col])
+            event_id_col = ','.join([row['event_id'] for row in rsvps])
+            rsvps_string = ','.join([rsvps_string, 'password', event_id_col])
+
+            ids_col = ','.join([row['event_id'] for row in event_ids])
+            ids_string = ','.join(['event_id', ids_col])
+            # From main page, click on the profile tab.
+            click.echo(f'{username} has entered the profile page.')
+            return self.app.post('/profile', data=dict(
+                rsvps=rsvps,
+                event_ids=event_ids,
+                return_string=rsvps_string,
+                return_string1=ids_string
+            ), follow_redirects=True)
 
     def add_event(self):
         pass
@@ -100,9 +151,9 @@ class Tests(unittest.TestCase):
         c = self.create_account('lorenz', 'hunter', 'rso')
         self.assertEqual(c.status_code, 200)
         assert b'Enter Username:' in c.data
-        c = self.login('lorenz', 'hunter')
-        self.assertEqual(c.status_code, 200)
-        assert b'CampusHub:' in c.data
+        c_login = self.login(c)
+        self.assertEqual(c_login.status_code, 200)
+        assert b'CampusHub:' in c_login.data
 
     def test_session(self):
         """Test if username in session"""
@@ -188,7 +239,6 @@ class Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
 
     def test_rsvp(self):
         with campus_hub.app.app_context():
