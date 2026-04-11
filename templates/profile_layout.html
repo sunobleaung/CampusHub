@@ -15,42 +15,42 @@
       <div class="container" id="flexbox">
         <div class="row">
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
-              <button type="submit" aria-label="Lecture" class="preference" value="lecture">Lecture</button>
+            <form action="{{ url_for('add_preferences') }}" method="GET" >
+              <button type="submit" aria-label="Lecture" class="preference" name="preference" value="lecture">Lecture</button>
             </form>
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
-              <button type="submit" aria-label="Games" class="preference" value="games">Games</button>
+            <form action="{{ url_for('add_preferences') }}" method="GET" >
+              <button type="submit" aria-label="Games" class="preference" name="preference" value="games">Games</button>
             </form>
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
-              <button type="submit" aria-label="Career" class="preference" value="career">Career</button>
+            <form action="{{ url_for('add_preferences') }}" method="GET" >
+              <button type="submit" aria-label="Career" class="preference" name="preference" value="career">Career</button>
             </form>
           </div>
         </div>
         <div class="row">
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
-              <button type="submit" aria-label="Sport" class="preference" value="sport">Sport</button>
+            <form action="{{ url_for('add_preferences') }}" method="GET" >
+              <button type="submit" aria-label="Sport" class="preference" name="preference" value="sport">Sport</button>
             </form>
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
-              <button type="submit" aria-label="Community" class="preference" value="community">Community</button>
+            <form action="{{ url_for('add_preferences') }}" method="GET" >
+              <button type="submit" aria-label="Community" class="preference" name="preference" value="community">Community</button>
             </form>
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" name="preference">
-              <button type="submit" aria-label="Clubs" class="preference" value="clubs">Clubs</button>
+            <form action="{{ url_for('add_preferences') }}" method="GET" >
+              <button type="submit" aria-label="Clubs" class="preference" name="preference" value="clubs">Clubs</button>
             </form>
           </div>
         </div>
       </div>
       <!--Saved Events-->
       <ul class="events">
-      {% for event in saved_events %}
+      {% for event in rsvps %}
         {% for id in saved_ids %}
           {% if id == event.id %}
             <li aria-label="{{ event.words }}">

@@ -72,12 +72,6 @@ def login():
     Login to main page
     :return:
     """
-    # If the database hasn't been initialized, do so
-    with get_db() as test:
-        try:
-            test.execute('SELECT * FROM login')
-        except sqlite3.OperationalError:
-            init_db()
     # Log in with username and password
     if request.method == 'POST':
         db = get_db()
@@ -219,22 +213,16 @@ def rsvp(event_id):
     return redirect(url_for('main'))
 
 
-@app.route('/profile', methods=['POST'])
+@app.route('/profile', methods=['POST', 'GET'])
 def profile():
     """
     Display the user's rsvp'ed events, preferences, and user image.
     :return:
     """
-    # if correct table hasn't been created, do so.
-    with get_db() as test:
-        try:
-            test.execute('SELECT * FROM rsvps')
-        except sqlite3.OperationalError:
-            test.execute('create table rsvps ( username text not null, event_id integer not null );')
     # create the context
     db = get_db()
-    cur_saved = db.execute('SELECT (username, event_id) FROM rsvps')
-    cur_ids = db.execute('SELECT event_id FROM rsvps WHERE username = (?)', [session['username']])
+    cur_saved = db.execute('SELECT username, event_id FROM rsvps')
+    cur_ids = db.execute('SELECT event_id FROM rsvps WHERE username = (?)', [session['current_user']])
     rsvps: list[list[str]] = cur_saved.fetchall()
     event_ids: list[int] = cur_ids.fetchall()
     return render_template('profile_layout.html', rsvps=rsvps, event_ids=event_ids)
@@ -242,18 +230,12 @@ def profile():
 @app.route('/add_preferences', methods=['GET'])
 def add_preferences():
     """Enables the user to select their preferences and add to a database."""
-    # if correct table hasn't been created, do so.
-    with get_db() as test:
-        try:
-            test.execute('SELECT * FROM preferences')
-        except sqlite3.OperationalError:
-            test.execute('create table preferences ( username text not null, preference text not null );')
     # Insert preference into database, return to profile_layout.
     db = get_db()
     db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
                [session['current_user'] ,request.args.get('preference')])
     db.commit()
-    return redirect(url_for('profile_layout.html'))
+    return redirect(url_for('profile'))
 
 
 def encryptor(password: str) -> str:
