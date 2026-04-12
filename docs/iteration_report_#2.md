@@ -41,8 +41,6 @@
 
   ## Rokin
 
-## Rokin
-
 ### Completed
 - Implemented core RSVP functionality:
   - Linked users to events in the database
