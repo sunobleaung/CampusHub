@@ -316,3 +316,19 @@ def logout():
     session.clear()
     flash('Logged out successfully.')
     return redirect(url_for('login'))
+
+@app.route('/unrsvp/<int:event_id>', methods=['POST'])
+def unrsvp(event_id):
+    """Remove the current user's RSVP for an event."""
+    if 'username' not in session:
+        flash('You must be logged in to update RSVP.')
+        return redirect(url_for('login'))
+
+    db = get_db()
+    db.execute(
+        'DELETE FROM rsvps WHERE username = ? AND event_id = ?;',
+        [session['username'], event_id]
+    )
+    db.commit()
+    flash('RSVP removed.')
+    return redirect(url_for('main'))
