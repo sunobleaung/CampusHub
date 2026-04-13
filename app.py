@@ -66,30 +66,14 @@ def close_db(error):
     if hasattr(g, 'sqlite_db'):
         g.sqlite_db.close()
 
+
 @app.route('/', methods=['GET', 'POST'])
 def login():
     """
-    Login to main page
-    :return:
+    Login page and account creation handler.
     """
-    # Log in with username and password
-    if request.method == 'POST':
-        db = get_db()
-        cur = db.execute('SELECT password, account_type FROM login WHERE username = (?);', [request.form["username"]])
-        logins: list = cur.fetchall()
-        passwords = [row["password"] for row in logins]
-        if len(passwords) == 0:
-            flash("Create an account to login.")
-            return redirect(url_for('login'))
-        if decryptor(passwords[0]) != request.form["password"]:
-            flash("Incorrect Password.")
-            return render_template('login.html')
-        # Save authenticated user info in session for later routes
-        session['username'] = request.form['username']
-        session['account_type'] = logins[0]['account_type']
-        return redirect(url_for('main'))
-    # Create an account
-    # Handle account creation submitted from create_account page
+
+    # Handle account creation submitted from create_account.html
     if request.method == 'POST' and request.form.get('from_create'):
         db = get_db()
         username = request.form.get('username', '').strip()
@@ -115,10 +99,33 @@ def login():
             [username, encrypted, account_type]
         )
         db.commit()
+
         flash('Account created. Please sign in.')
         return redirect(url_for('login'))
-    # render page for first time
-    return render_template('login.html', logins=[])
+
+    # Handle normal login
+    if request.method == 'POST':
+        db = get_db()
+        cur = db.execute(
+            'SELECT password, account_type FROM login WHERE username = ?;',
+            [request.form['username']]
+        )
+        row = cur.fetchone()
+
+        if row is None:
+            flash('Create an account to login.')
+            return redirect(url_for('login'))
+
+        if decryptor(row['password']) != request.form['password']:
+            flash('Incorrect Password.')
+            return render_template('login.html')
+
+        session['username'] = request.form['username']
+        session['account_type'] = row['account_type']
+        return redirect(url_for('main'))
+
+    return render_template('login.html')
+
 
 @app.route('/create_account', methods=['POST'])
 def create_account():
@@ -276,6 +283,7 @@ def add_preferences():
     db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
                # Save selected preference for the logged-in user
                [session['username'], request.args.get('preference')]
+               )
     db.commit()
     return redirect(url_for('profile'))
 
