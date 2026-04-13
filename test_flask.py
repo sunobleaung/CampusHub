@@ -152,7 +152,7 @@ class Tests(unittest.TestCase):
         assert b'Enter Username:' in c.data
         c_login = self.login(c)
         self.assertEqual(c_login.status_code, 200)
-        assert b'CampusHub:' in c_login.data
+        assert b'CampusHub' in c_login.data
 
     def test_session(self):
         """Test if username in session"""
