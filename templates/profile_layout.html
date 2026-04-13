@@ -48,21 +48,20 @@
           </div>
         </div>
       </div>
-      <!--Saved Events-->
-      <ul class="events">
-      {% for event in rsvps %}
-        {% for id in saved_ids %}
-          {% if id == event.id %}
-            <li aria-label="{{ event.words }}">
-              <h2 aria-label="{{ event.title }}">{{ event.title }}</h2>
-              {{ event.words|safe }}
-            </li>
+    <!-- Saved Events -->
+    <label aria-label="Saved Events">Saved Events</label>
+    <ul class="events">
+      {% for event in saved_events %}
+        <li aria-label="{{ event['title'] }}">
+          <h2 aria-label="{{ event['title'] }}">{{ event['title'] }}</h2>
+          {% if event['description'] %}
+            <p>{{ event['description']|safe }}</p>
           {% endif %}
-        {% endfor %}
+        </li>
       {% else %}
         <li aria-label="No events here so far"><em>No events here so far</em></li>
       {% endfor %}
-      </ul>
+    </ul>
     </div>
     <!--Tabs appear on the right side.-->
     <div class="tabs">

@@ -240,24 +240,28 @@ def rsvp(event_id):
     return redirect(url_for('main'))
 
 
-@app.route('/profile', methods=['POST', 'GET'])
+@app.route('/profile', methods=['GET', 'POST'])
 def profile():
     """
-    Display the user's rsvp'ed events, preferences, and user image.
-    :return:
+    Display current user's RSVPed events and profile preferences.
     """
     if 'username' not in session:
         flash('Please sign in first.')
         return redirect(url_for('login'))
 
-    # create the context
     db = get_db()
-    cur_saved = db.execute('SELECT username, event_id FROM rsvps')
-    # Filter RSVP rows to only the current user
-    cur_ids = db.execute('SELECT event_id FROM rsvps WHERE username = (?)', [session['username']])
-    rsvps: list[list[str]] = cur_saved.fetchall()
-    event_ids: list[int] = cur_ids.fetchall()
-    return render_template('profile_layout.html', rsvps=rsvps, event_ids=event_ids)
+
+    # Load actual event rows for the current user's RSVPs
+    cur = db.execute('''
+        SELECT events.id, events.title, events.description
+        FROM events
+        JOIN rsvps ON events.id = rsvps.event_id
+        WHERE rsvps.username = ?
+        ORDER BY events.event_date ASC;
+    ''', [session['username']])
+    saved_events = cur.fetchall()
+
+    return render_template('profile_layout.html', saved_events=saved_events)
 
 @app.route('/add_preferences', methods=['GET'])
 def add_preferences():
