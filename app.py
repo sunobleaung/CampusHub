@@ -84,7 +84,8 @@ def login():
         if decryptor(passwords[0]) != request.form["password"]:
             flash("Incorrect Password.")
             return render_template('login.html')
-        session['current_user'] = request.form['username']
+        # Save authenticated user info in session for later routes
+        session['username'] = request.form['username']
         session['account_type'] = logins[0]['account_type']
         return redirect(url_for('main'))
     # Create an account
@@ -130,10 +131,11 @@ def main():
     events = cur.fetchall()
 
     user_rsvps = set()
+    # Load current user's RSVP ids so templates can show RSVP state
     if 'username' in session:
         cur2 = db.execute(
             'SELECT event_id FROM rsvps WHERE username = ?;',
-            [session['current_user']]
+            [session['username']]
         )
         rows = cur2.fetchall()
         user_rsvps = {row['event_id'] for row in rows}
@@ -181,10 +183,11 @@ def event_detail(event_id):
     rsvp_count = db.execute('SELECT COUNT(*) as count FROM rsvps WHERE event_id = ?;', [event_id]).fetchone()['count']
 
     user_rsvps = set()
+    # Show whether the logged-in user already RSVPed this event
     if 'username' in session:
         cur2 = db.execute(
             'SELECT event_id FROM rsvps WHERE username = ?;',
-            [session['current_user']]
+            [session['username']]
         )
         rows = cur2.fetchall()
         user_rsvps = {row['event_id'] for row in rows}
@@ -203,7 +206,7 @@ def rsvp(event_id):
     try:
         db.execute(
             'INSERT INTO rsvps (username, event_id) VALUES (?, ?);',
-            [session['current_user'], event_id]
+            [session['username'], event_id]
         )
         db.commit()
         flash('RSVP successful.')
@@ -222,7 +225,8 @@ def profile():
     # create the context
     db = get_db()
     cur_saved = db.execute('SELECT username, event_id FROM rsvps')
-    cur_ids = db.execute('SELECT event_id FROM rsvps WHERE username = (?)', [session['current_user']])
+    # Filter RSVP rows to only the current user
+    cur_ids = db.execute('SELECT event_id FROM rsvps WHERE username = (?)', [session['username']])
     rsvps: list[list[str]] = cur_saved.fetchall()
     event_ids: list[int] = cur_ids.fetchall()
     return render_template('profile_layout.html', rsvps=rsvps, event_ids=event_ids)
@@ -233,7 +237,8 @@ def add_preferences():
     # Insert preference into database, return to profile_layout.
     db = get_db()
     db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
-               [session['current_user'] ,request.args.get('preference')])
+               # Save selected preference for the logged-in user
+               [session['username'], request.args.get('preference')]
     db.commit()
     return redirect(url_for('profile'))
 
@@ -268,3 +273,9 @@ def decryptor(password: str) -> str:
         ret = ret + char
     return ret
 
+@app.route('/logout', methods=['POST'])
+def logout():
+    """Clear session and return to login page."""
+    session.clear()
+    flash('Logged out successfully.')
+    return redirect(url_for('login'))
