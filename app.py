@@ -89,14 +89,34 @@ def login():
         session['account_type'] = logins[0]['account_type']
         return redirect(url_for('main'))
     # Create an account
-    if request.args.get('from_create'):
+    # Handle account creation submitted from create_account page
+    if request.method == 'POST' and request.form.get('from_create'):
         db = get_db()
-        encrypted: str = encryptor(request.args.get("password"))
-        cur = db.execute('INSERT INTO login ("username", "password", "account_type") VALUES (?, ?, ?);',
-                         [request.args.get("username"), encrypted, request.args.get("acc_option")])
-        logins = cur.fetchall()
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '').strip()
+        account_type = request.form.get('acc_option', 'student')
+
+        if not username or not password:
+            flash('Username and password are required.')
+            return render_template('create_account.html')
+
+        existing = db.execute(
+            'SELECT id FROM login WHERE username = ?;',
+            [username]
+        ).fetchone()
+
+        if existing is not None:
+            flash('Username already exists.')
+            return render_template('create_account.html')
+
+        encrypted = encryptor(password)
+        db.execute(
+            'INSERT INTO login (username, password, account_type) VALUES (?, ?, ?);',
+            [username, encrypted, account_type]
+        )
         db.commit()
-        return render_template('login.html', logins=logins)
+        flash('Account created. Please sign in.')
+        return redirect(url_for('login'))
     # render page for first time
     return render_template('login.html', logins=[])
 
