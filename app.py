@@ -132,6 +132,10 @@ def create_account():
 def main():
     """The main page. Root of the program
     """
+    if 'username' not in session:
+        flash('Please sign in first.')
+        return redirect(url_for('login'))
+
     db = get_db()
 
     selected_category = request.args.get('category', 'All')
@@ -242,6 +246,10 @@ def profile():
     Display the user's rsvp'ed events, preferences, and user image.
     :return:
     """
+    if 'username' not in session:
+        flash('Please sign in first.')
+        return redirect(url_for('login'))
+
     # create the context
     db = get_db()
     cur_saved = db.execute('SELECT username, event_id FROM rsvps')
@@ -255,6 +263,11 @@ def profile():
 def add_preferences():
     """Enables the user to select their preferences and add to a database."""
     # Insert preference into database, return to profile_layout.
+
+    if 'username' not in session:
+        flash('Please sign in first.')
+        return redirect(url_for('login'))
+
     db = get_db()
     db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
                # Save selected preference for the logged-in user
