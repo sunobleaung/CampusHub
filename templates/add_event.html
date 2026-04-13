@@ -1,7 +1,11 @@
-{% extends "layout.html" %}
-{% block aside %}
 
+{% extends "layout.html" %}
+
+{% block aside %}
 <div class="form-page">
+  <link rel="stylesheet" href="{{ url_for('static', filename='add_event.css') }}">
+
+
   <h2>Add Event</h2>
 
   <form method="post" action="{{ url_for('add_event') }}">

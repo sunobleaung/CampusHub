@@ -174,7 +174,6 @@ h2 {
     text-decoration: underline;
 }
 
-
 /*Add button css*/
 .btn-add {
     position: fixed;
@@ -204,7 +203,6 @@ h2 {
 .back-link {
     display: inline-block;
     font-size: 0.85rem;
-    color: blue;
     text-decoration: none;
     margin-bottom: 1.25rem
 }

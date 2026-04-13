@@ -18,7 +18,7 @@ body {
 }
 
 /*Title*/
-.subtitle {
+.page p {
     text-align: center;
     color: #6f7f73;
     font-size: 14px;
@@ -36,11 +36,7 @@ label {
     margin-top: 10px;
 }
 
-#username label, #password label {
-    display: none;
-}
-
-input[type="text"], input[type=password] {
+input[type="text"], input[type="password"] {
     width: 100%;
     padding: 8px;
     border: 1px solid #c7d2c7;
@@ -65,15 +61,11 @@ button {
     text-align: center;
 }
 
-#create_account_text {
+.create_account_page label {
     color: #6f7f73;
 }
 
-#create_account_text button {
-    color: steelblue;
-}
-
-#create_account_text button:hover {
+.create_account_page button:hover {
     text-decoration: underline;
     color: darkblue;
 }
@@ -86,10 +78,11 @@ button {
 }
 
 .flash {
-    width: 300px;
     margin: 20px auto;
     padding: 10px;
     background: #e5f1ee;
     border: 1px solid #bdd4ce;
     text-align: center;
+    border-radius: 5px;
+    box-sizing: border-box;
 }
