@@ -100,7 +100,8 @@ def login():
         )
         db.commit()
 
-        flash('Account created. Please sign in.')
+        flash(f'Account created as {account_type}. Please sign in.')
+
         return redirect(url_for('login'))
 
     # Handle normal login

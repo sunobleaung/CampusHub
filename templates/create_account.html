@@ -3,6 +3,9 @@
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='create_account.css') }}">
 
 <div class="page">
+    {% for message in get_flashed_messages() %}
+    <div class="flash">{{ message }}</div>
+   {% endfor %}
     <h2>Create Account</h2>
     <p class="subtitle">Choose your account type and enter your details</p>
 
