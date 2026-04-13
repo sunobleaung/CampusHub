@@ -1,4 +1,4 @@
-# Iteration Report #1
+# Iteration Report #2
 
 # What each person was responsible for accomplishing
   ## Noble
@@ -123,3 +123,13 @@ Expected to finish remaining parts by 4/10 night
   - Mentioned above. We're in the final process, so not working on new features.
   ### Kevin
   - Filter UI and CSS styling across all pages.
+
+## One important thing each of us learned in the iteration.
+  ### Noble
+- Learned how to make it so accounts have selective access to parts of the app.
+  ### Lorenz
+- Learned how to pass databases between tests
+  ### Rokin
+-
+  ### Kevin
+-
