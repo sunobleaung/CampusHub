@@ -33,13 +33,15 @@
         {% if event['location'] %}<p> {{ event['location'] }}</p>{% endif %}
 
       {% if event.id in user_rsvps %}
-        <p><em>You already RSVPed to this event.</em></p>
+        <form method="POST" action="{{ url_for('unrsvp', event_id=event.id) }}">
+          <button type="submit">Un-RSVP</button>
+        </form>
       {% else %}
         <form method="POST" action="{{ url_for('rsvp', event_id=event.id) }}">
           <button type="submit">RSVP</button>
         </form>
       {% endif %}
-    </li>
+          </li>
   {% else %}
     <li><em>No events here so far</em></li>
   {% endfor %}

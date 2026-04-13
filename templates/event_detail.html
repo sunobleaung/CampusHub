@@ -27,13 +27,15 @@
     <p class="detail-description">{{ event['description'] }}</p>
   {% endif %}
 
-  {% if user_rsvps is defined and event['id'] in user_rsvps %}
-    <span class="rsvp-done">RSVPed ✓</span>
-  {% else %}
-    <form method="POST" action="{{ url_for('rsvp', event_id=event['id']) }}">
-      <button type="submit" class="btn-rsvp">RSVP</button>
-    </form>
-  {% endif %}
+ {% if user_rsvps is defined and event['id'] in user_rsvps %}
+  <form method="POST" action="{{ url_for('unrsvp', event_id=event['id']) }}">
+    <button type="submit" class="btn-rsvp">Un-RSVP</button>
+  </form>
+ {% else %}
+  <form method="POST" action="{{ url_for('rsvp', event_id=event['id']) }}">
+    <button type="submit" class="btn-rsvp">RSVP</button>
+  </form>
+ {% endif %}
 
 </div>
 

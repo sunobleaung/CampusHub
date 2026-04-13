@@ -66,38 +66,67 @@ def close_db(error):
     if hasattr(g, 'sqlite_db'):
         g.sqlite_db.close()
 
+
 @app.route('/', methods=['GET', 'POST'])
 def login():
     """
-    Login to main page
-    :return:
+    Login page and account creation handler.
     """
-    # Log in with username and password
+
+    # Handle account creation submitted from create_account.html
+    if request.method == 'POST' and request.form.get('from_create'):
+        db = get_db()
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '').strip()
+        account_type = request.form.get('acc_option', 'student')
+
+        if not username or not password:
+            flash('Username and password are required.')
+            return render_template('create_account.html')
+
+        existing = db.execute(
+            'SELECT id FROM login WHERE username = ?;',
+            [username]
+        ).fetchone()
+
+        if existing is not None:
+            flash('Username already exists.')
+            return render_template('create_account.html')
+
+        encrypted = encryptor(password)
+        db.execute(
+            'INSERT INTO login (username, password, account_type) VALUES (?, ?, ?);',
+            [username, encrypted, account_type]
+        )
+        db.commit()
+
+        flash(f'Account created as {account_type}. Please sign in.')
+
+        return redirect(url_for('login'))
+
+    # Handle normal login
     if request.method == 'POST':
         db = get_db()
-        cur = db.execute('SELECT password, account_type FROM login WHERE username = (?);', [request.form["username"]])
-        logins: list = cur.fetchall()
-        passwords = [row["password"] for row in logins]
-        if len(passwords) == 0:
-            flash("Create an account to login.")
+        cur = db.execute(
+            'SELECT password, account_type FROM login WHERE username = ?;',
+            [request.form['username']]
+        )
+        row = cur.fetchone()
+
+        if row is None:
+            flash('Create an account to login.')
             return redirect(url_for('login'))
-        if decryptor(passwords[0]) != request.form["password"]:
-            flash("Incorrect Password.")
+
+        if decryptor(row['password']) != request.form['password']:
+            flash('Incorrect Password.')
             return render_template('login.html')
-        session['current_user'] = request.form['username']
-        session['account_type'] = logins[0]['account_type']
+
+        session['username'] = request.form['username']
+        session['account_type'] = row['account_type']
         return redirect(url_for('main'))
-    # Create an account
-    if request.args.get('from_create'):
-        db = get_db()
-        encrypted: str = encryptor(request.args.get("password"))
-        cur = db.execute('INSERT INTO login ("username", "password", "account_type") VALUES (?, ?, ?);',
-                         [request.args.get("username"), encrypted, request.args.get("acc_option")])
-        logins = cur.fetchall()
-        db.commit()
-        return render_template('login.html', logins=logins)
-    # render page for first time
-    return render_template('login.html', logins=[])
+
+    return render_template('login.html')
+
 
 @app.route('/create_account', methods=['POST'])
 def create_account():
@@ -111,6 +140,10 @@ def create_account():
 def main():
     """The main page. Root of the program
     """
+    if 'username' not in session:
+        flash('Please sign in first.')
+        return redirect(url_for('login'))
+
     db = get_db()
 
     selected_category = request.args.get('category', 'All')
@@ -130,10 +163,11 @@ def main():
     events = cur.fetchall()
 
     user_rsvps = set()
+    # Load current user's RSVP ids so templates can show RSVP state
     if 'username' in session:
         cur2 = db.execute(
             'SELECT event_id FROM rsvps WHERE username = ?;',
-            [session['current_user']]
+            [session['username']]
         )
         rows = cur2.fetchall()
         user_rsvps = {row['event_id'] for row in rows}
@@ -181,10 +215,11 @@ def event_detail(event_id):
     rsvp_count = db.execute('SELECT COUNT(*) as count FROM rsvps WHERE event_id = ?;', [event_id]).fetchone()['count']
 
     user_rsvps = set()
+    # Show whether the logged-in user already RSVPed this event
     if 'username' in session:
         cur2 = db.execute(
             'SELECT event_id FROM rsvps WHERE username = ?;',
-            [session['current_user']]
+            [session['username']]
         )
         rows = cur2.fetchall()
         user_rsvps = {row['event_id'] for row in rows}
@@ -203,7 +238,7 @@ def rsvp(event_id):
     try:
         db.execute(
             'INSERT INTO rsvps (username, event_id) VALUES (?, ?);',
-            [session['current_user'], event_id]
+            [session['username'], event_id]
         )
         db.commit()
         flash('RSVP successful.')
@@ -213,27 +248,43 @@ def rsvp(event_id):
     return redirect(url_for('main'))
 
 
-@app.route('/profile', methods=['POST', 'GET'])
+@app.route('/profile', methods=['GET', 'POST'])
 def profile():
     """
-    Display the user's rsvp'ed events, preferences, and user image.
-    :return:
+    Display current user's RSVPed events and profile preferences.
     """
-    # create the context
+    if 'username' not in session:
+        flash('Please sign in first.')
+        return redirect(url_for('login'))
+
     db = get_db()
-    cur_saved = db.execute('SELECT username, event_id FROM rsvps')
-    cur_ids = db.execute('SELECT event_id FROM rsvps WHERE username = (?)', [session['current_user']])
-    rsvps: list[list[str]] = cur_saved.fetchall()
-    event_ids: list[int] = cur_ids.fetchall()
-    return render_template('profile_layout.html', rsvps=rsvps, event_ids=event_ids)
+
+    # Load actual event rows for the current user's RSVPs
+    cur = db.execute('''
+        SELECT events.id, events.title, events.description
+        FROM events
+        JOIN rsvps ON events.id = rsvps.event_id
+        WHERE rsvps.username = ?
+        ORDER BY events.event_date ASC;
+    ''', [session['username']])
+    saved_events = cur.fetchall()
+
+    return render_template('profile_layout.html', saved_events=saved_events)
 
 @app.route('/add_preferences', methods=['GET'])
 def add_preferences():
     """Enables the user to select their preferences and add to a database."""
     # Insert preference into database, return to profile_layout.
+
+    if 'username' not in session:
+        flash('Please sign in first.')
+        return redirect(url_for('login'))
+
     db = get_db()
     db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
-               [session['current_user'] ,request.args.get('preference')])
+               # Save selected preference for the logged-in user
+               [session['username'], request.args.get('preference')]
+               )
     db.commit()
     return redirect(url_for('profile'))
 
@@ -268,3 +319,25 @@ def decryptor(password: str) -> str:
         ret = ret + char
     return ret
 
+@app.route('/logout', methods=['POST'])
+def logout():
+    """Clear session and return to login page."""
+    session.clear()
+    flash('Logged out successfully.')
+    return redirect(url_for('login'))
+
+@app.route('/unrsvp/<int:event_id>', methods=['POST'])
+def unrsvp(event_id):
+    """Remove the current user's RSVP for an event."""
+    if 'username' not in session:
+        flash('You must be logged in to update RSVP.')
+        return redirect(url_for('login'))
+
+    db = get_db()
+    db.execute(
+        'DELETE FROM rsvps WHERE username = ? AND event_id = ?;',
+        [session['username'], event_id]
+    )
+    db.commit()
+    flash('RSVP removed.')
+    return redirect(url_for('main'))

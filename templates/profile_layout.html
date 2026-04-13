@@ -48,36 +48,35 @@
           </div>
         </div>
       </div>
-      <!--Saved Events-->
-      <ul class="events">
-      {% for event in rsvps %}
-        {% for id in saved_ids %}
-          {% if id == event.id %}
-            <li aria-label="{{ event.words }}">
-              <h2 aria-label="{{ event.title }}">{{ event.title }}</h2>
-              {{ event.words|safe }}
-            </li>
+    <!-- Saved Events -->
+    <label aria-label="Saved Events">Saved Events</label>
+    <ul class="events">
+      {% for event in saved_events %}
+        <li aria-label="{{ event['title'] }}">
+          <h2 aria-label="{{ event['title'] }}">{{ event['title'] }}</h2>
+          {% if event['description'] %}
+            <p>{{ event['description']|safe }}</p>
           {% endif %}
-        {% endfor %}
+        </li>
       {% else %}
         <li aria-label="No events here so far"><em>No events here so far</em></li>
       {% endfor %}
-      </ul>
+    </ul>
     </div>
     <!--Tabs appear on the right side.-->
     <div class="tabs">
       <ul>
-        <form action="{{ url_for('login') }}" method="POST">
+        <form action="{{ url_for('logout') }}" method="POST">
           <button type="submit" aria-label="Logout" class="button">Logout</button>
         </form>
-        <form action="{{ url_for('main') }}" method="POST">
+        <form action="{{ url_for('main') }}" method="GET">
           <button type="submit" aria-label="Main Page" class="button">Main Page</button>
         </form>
         <form action="{{ url_for('profile') }}" method="POST">
           <button type="submit" aria-label="Profile" class="button" disabled>Profile</button>
         </form>
         {% if session.get('account_type') == 'rso' %}
-          <form action="{{ url_for('add_event') }}" method="POST">
+          <form action="{{ url_for('add_event') }}" method="GET">
             <button type="submit" aria-label="Add Event" class="btn-add">Add event</button>
           </form>
         {% endif %}
