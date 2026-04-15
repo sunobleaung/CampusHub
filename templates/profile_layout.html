@@ -9,11 +9,11 @@
   <body>
     <div class="page">
       <h1 aria-label="Profile">Profile</h1>
-      <img src="/static/images/default_image.png" width="50px" height="50px" id="profile_image">
+      <img src="{{ image }}" width="50px" height="50px" id="profile_image">
       {% for message in get_flashed_messages() %}
         <div class="flash">{{ message }}</div>
       {% endfor %}
-      <form action="{{ upload_image }}" method="POST" enctype="multipart/form-data">
+      <form action="{{ url_for('upload_image') }}" method="POST" enctype="multipart/form-data">
         <label>Only file type accepted is .png.</label>
         <input type="file" name="image" accept="image/png">
         <button type="submit">Upload Picture</button>
@@ -23,39 +23,39 @@
       <div class="container" id="flexbox">
         <div class="row">
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
+            <form action="{{ url_for('add_preferences') }}" method="GET">
               <button type="submit" aria-label="Academic" class="preference" name="preference" value="academic">Academic</button>
             </form>
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
+            <form action="{{ url_for('add_preferences') }}" method="GET">
               <button type="submit" aria-label="Social" class="preference" name="preference" value="social">Social</button>
             </form>
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
+            <form action="{{ url_for('add_preferences') }}" method="GET">
               <button type="submit" aria-label="Sports" class="preference" name="preference" value="sports">Sports</button>
             </form>
           </div>
         </div>
         <div class="row">
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
+            <form action="{{ url_for('add_preferences') }}" method="GET">
               <button type="submit" aria-label="Career" class="preference" name="preference" value="career">Career</button>
             </form>
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
+            <form action="{{ url_for('add_preferences') }}" method="GET">
               <button type="submit" aria-label="Arts & Culture" class="preference" name="preference" value="arts&culture">Arts & Culture</button>
             </form>
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
+            <form action="{{ url_for('add_preferences') }}" method="GET">
               <button type="submit" aria-label="Health & Wellness" class="preference" name="preference" value="health&wellness">Health & Wellness</button>
             </form>
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
+            <form action="{{ url_for('add_preferences') }}" method="GET">
               <button type="submit" aria-label="Club" class="preference" name="preference" value="clubs">Clubs</button>
             </form>
           </div>

@@ -27,7 +27,7 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.add_url_rule(
-    "/static/images/name", endpoint="download_file", build_only=True
+    "/static/images/<name>", endpoint="download_file", build_only=True
 )
 
 # configure session
@@ -281,7 +281,7 @@ def profile():
     ''', [session['username']])
     rsvps = cur.fetchall()
 
-    image = Path('./static/images/default_user.png')
+    image = get_image()
     return render_template('profile_layout.html', rsvps=rsvps, username=session['username'], image=image)
 
 @app.route('/add_preferences', methods=['GET'])
@@ -301,7 +301,7 @@ def add_preferences():
     db.commit()
     return redirect(url_for('profile'))
 
-@app.route('/uploads/<name>')
+@app.route('/static/images/<name>')
 def download_file(name):
     return send_from_directory(app.config["UPLOAD_FOLDER"], name)
 
@@ -309,34 +309,50 @@ def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-@app.route('/', methods=['GET', 'POST'])
+@app.route('/upload_image', methods=['GET', 'POST'])
 def upload_image():
     if request.method == 'POST':
         # check if the post request has the file part
-        if 'file' not in request.files:
-            print('file was not in request.files')
+        if 'image' not in request.files:
             flash('No file part')
             return redirect(request.url)
-        file = request.files['file']
+        file = request.files['image']
         # If the user does not select a file, the browser submits an
         # empty file without a filename.
         if file.filename == '':
             flash('No selected file')
             return redirect(request.url)
         if file and allowed_file(file.filename):
-            print('file was submitted correctly')
+            extension = file.filename.split('.')[1]
+            file.filename = session['username'] + '.' + extension
             filename = secure_filename(file.filename)
             file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-            return redirect(url_for('download_file', name=filename))
+            return redirect(url_for('profile'))
     return '''
     <!doctype html>
     <title>Upload new File</title>
     <h1>Upload new File</h1>
-    <form method=post enctype=multipart/form-data>
+    <form action=profile method=post enctype=multipart/form-data>
       <input type=file name=file>
       <input type=submit value=Upload>
     </form>
     '''
+
+def get_image():
+    extensions: list = ['.png', '.jpg', '.jpeg']
+    for file in os.listdir('./static/images/'):
+        print(f'iterating; {file}, {session['username'] + extensions[0]}')
+        if session['username'] + extensions[0] == file:
+            print('returned right thing')
+            return './static/images/' + file
+        elif session['username'] + extensions[1] == file:
+            print('returned right thing')
+            return './static/images/' + file
+        elif session['username'] + extensions[2] == file:
+            print('returned right thing')
+            return './static/images/' + file
+    print('here')
+    return '/static/images/default_user.png'
 
 def encryptor(password: str) -> str:
     "Encrypt a string."
