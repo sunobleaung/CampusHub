@@ -1,9 +1,56 @@
-<form method="POST">
-  <input name="title" value="{{ event['title'] }}" required>
-  <textarea name="description">{{ event['description'] }}</textarea>
-  <input name="location" value="{{ event['location'] }}">
-  <input name="event_date" type="date" value="{{ event['event_date'] }}">
-  <input name="event_time" type="time" value="{{ event['event_time'] }}">
-  <input name="category" value="{{ event['category'] }}">
-  <button type="submit">Save changes</button>
-</form>
+{% extends "layout.html" %}
+
+{% block aside %}
+<div class="detail-page">
+  <a href="{{ url_for('main') }}" class="back-link">← Back to events</a>
+  <h2>Edit Event</h2>
+
+  <form method="POST" class="edit-form">
+
+    <div class="form-group">
+      <label for="title">Title</label>
+      <input id="title" name="title" value="{{ event['title'] }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="4">{{ event['description'] }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="location">Location</label>
+      <input id="location" name="location" value="{{ event['location'] }}">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="event_date">Date</label>
+        <input id="event_date" name="event_date" type="date" value="{{ event['event_date'] }}">
+      </div>
+      <div class="form-group">
+        <label for="event_time">Time</label>
+        <input id="event_time" name="event_time" type="time" value="{{ event['event_time'] }}">
+      </div>
+    </div>
+
+    <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="General">General</option>
+          <option value="Academic">Academic</option>
+          <option value="Social">Social</option>
+          <option value="Sports">Sports</option>
+          <option value="Career">Career</option>
+          <option value="Arts & Culture">Arts & Culture</option>
+          <option value="Health & Wellness">Health & Wellness</option>
+          <option value="Club">Club</option>
+        </select>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-rsvp">Save changes</button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
