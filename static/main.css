@@ -28,7 +28,7 @@ h2 {
 
 .page {
     width: 900px;
-    margin: 40px auto;
+    margin: 20px auto 40px auto;
     padding: 20px;
     background: white;
     border: 2px solid #d6ddd6;
@@ -132,47 +132,41 @@ h2 {
 }
 
 .tabs {
-    width: 900px;
-    margin: 0 auto 20px auto;
+    width: 100%;
+    padding: 10px 20px;
+    box-sizing: border-box;
+    background: white;
+    border-bottom: 2px solid #d6ddd6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
-.tabs ul {
-    text-align: center;
+.logo {
+    height: 50px;
+    /*margin-left: 20px;*/
 }
 
-.tabs li {
+.nav-right form {
     display: inline;
+    margin-left: 10px;
 }
 
-.tabs a {
-    text-decoration: none;
-    color: #1f6f6d;
-    font-weight: bold;
-    margin: 0 15px;
-}
-
-.tabs a:hover {
-    color: steelblue;
-}
-
-.tabs form {
-    display: inline;
-}
-
-.tabs button {
+.nav-right button {
     background: none;
     border: none;
     color: #1f6f6d;
     font-weight: bold;
-    font-size: 16px;
     cursor: pointer;
-    margin: 0 15px;
-    padding: 0;
 }
 
-.tabs button:hover {
+.nav-right button:hover {
     text-decoration: underline;
 }
+
 
 /*Add button css*/
 .btn-add {
