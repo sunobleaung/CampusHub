@@ -2,14 +2,7 @@
 
 {% block aside %}
 <div class="detail-page">
-    {% if session.get('account_type') == 'rso' and session.get('username') == event['created_by'] %}
-  <a href="{{ url_for('edit_event', event_id=event['id']) }}">Edit</a>
 
-  <form method="POST" action="{{ url_for('delete_event', event_id=event['id']) }}"
-        onsubmit="return confirm('Delete this event?')">
-    <button type="submit">Delete</button>
-  </form>
-{% endif %}
   <a href="{{ url_for('main') }}" class="back-link">← Back to events</a>
 
   <h2>{{ event['title'] }}</h2>
@@ -43,6 +36,17 @@
     <button type="submit" class="btn-rsvp">RSVP</button>
   </form>
  {% endif %}
+
+{% if session.get('account_type') == 'rso' and session.get('username') == event['created_by'] %}
+<div class="event_actions"></div>
+    <a href="{{ url_for('edit_event', event_id=event['id']) }}" class="edit-button">Edit</a>
+
+    <form method="POST" action="{{ url_for('delete_event', event_id=event['id']) }}"
+        onsubmit="return confirm('Delete this event?')">
+    <button type="submit" class="delete-button">Delete</button>
+    </form>
+</div>
+{% endif %}
 
 </div>
 
