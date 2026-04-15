@@ -7,7 +7,8 @@ CREATE TABLE events (
   event_date  TEXT,
   event_time  TEXT,
   category    TEXT    DEFAULT 'General',
-  organizer   TEXT
+  organizer   TEXT,
+  created_by  TEXT
 );
 
 drop table if exists login;

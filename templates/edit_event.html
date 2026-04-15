@@ -1,0 +1,9 @@
+<form method="POST">
+  <input name="title" value="{{ event['title'] }}" required>
+  <textarea name="description">{{ event['description'] }}</textarea>
+  <input name="location" value="{{ event['location'] }}">
+  <input name="event_date" type="date" value="{{ event['event_date'] }}">
+  <input name="event_time" type="time" value="{{ event['event_time'] }}">
+  <input name="category" value="{{ event['category'] }}">
+  <button type="submit">Save changes</button>
+</form>
