@@ -38,7 +38,7 @@
  {% endif %}
 
 {% if session.get('account_type') == 'rso' and session.get('username') == event['created_by'] %}
-<div class="event_actions"></div>
+<div class="event_actions">
     <a href="{{ url_for('edit_event', event_id=event['id']) }}" class="edit-button">Edit</a>
 
     <form method="POST" action="{{ url_for('delete_event', event_id=event['id']) }}"

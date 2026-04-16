@@ -178,6 +178,10 @@ def main():
 def add_event():
     """Add an event to the event register.
     These appear in /main and /profile."""
+    if 'username' not in session:
+        flash('Please sign in first.')
+        return redirect(url_for('login'))
+
     if session.get('account_type') != 'rso':
         flash('Only RSO account can add events')
         return redirect(url_for('main'))
@@ -206,6 +210,10 @@ def add_event():
 
 @app.route('/main/<int:event_id>')
 def event_detail(event_id):
+    if 'username' not in session:
+        flash('Please sign in first.')
+        return redirect(url_for('login'))
+
     db = get_db()
     cur = db.execute(
         'SELECT id, title, description, location, event_date, event_time, category, organizer, created_by '
@@ -345,6 +353,10 @@ def unrsvp(event_id):
 
 @app.route('/edit_event/<int:event_id>', methods=['GET', 'POST'])
 def edit_event(event_id):
+    if 'username' not in session:
+        flash('You must be logged in to update RSVP.')
+        return redirect(url_for('login'))
+
     if session.get('account_type') != 'rso':
         flash('Only RSO accounts can edit events.')
         return redirect(url_for('main'))
@@ -385,6 +397,10 @@ def edit_event(event_id):
 
 @app.route('/delete_event/<int:event_id>', methods=['POST'])
 def delete_event(event_id):
+    if 'username' not in session:
+        flash('You must be logged in to update RSVP.')
+        return redirect(url_for('login'))
+
     if session.get('account_type') != 'rso':
         flash('Only RSO accounts can delete events.')
         return redirect(url_for('main'))

@@ -2,7 +2,7 @@
 
 {% block aside %}
 <div class="detail-page">
-  <a href="{{ url_for('main') }}" class="back-link">← Back to events</a>
+  <a href="{{ url_for('event_detail', event_id=event['id']) }}" class="back-link">← Back to event</a>
   <h2>Edit Event</h2>
 
   <form method="POST" class="edit-form">
