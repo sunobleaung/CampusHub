@@ -278,7 +278,15 @@ def profile():
     ''', [session['username']])
     saved_events = cur.fetchall()
 
-    return render_template('profile_layout.html', saved_events=saved_events)
+    cur2 = db.execute('SELECT preference FROM preferences WHERE username = ?;',
+                      [session['username']])
+    prefs = set()
+    rows = cur2.fetchall()
+
+    for row in rows:
+        prefs.add(row['preference'])
+
+    return render_template('profile_layout.html', saved_events=saved_events, prefs=prefs)
 
 @app.route('/add_preferences', methods=['GET'])
 def add_preferences():
