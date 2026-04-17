@@ -13,6 +13,7 @@
 import os
 from sqlite3 import dbapi2 as sqlite3
 from flask import Flask, request, g, redirect, url_for, render_template, flash, session
+from datetime import date
 # from flask_session import Session
 
 # create application
@@ -187,7 +188,15 @@ def add_event():
         return redirect(url_for('main'))
 
     if request.method == 'POST':
+
         db = get_db()
+
+        event_date = request.form.get('event_date', '')
+
+        if event_date and event_date < str(date.today()):
+            flash('Event date cannot be in the past.')
+            return render_template('add_event.html')
+
         db.execute(
             'INSERT INTO events (title, description, location, event_date, event_time, category, organizer, created_by) '
             'VALUES (?, ?, ?, ?, ?, ?, ?, ?);',
@@ -201,7 +210,9 @@ def add_event():
                 request.form.get('organizer', ''),
                 session['username'],
             ]
+
         )
+
         db.commit()
         flash('New event was successfully posted!')
         return redirect(url_for('main'))
