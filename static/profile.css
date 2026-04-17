@@ -71,6 +71,19 @@ label {
     color: white;
 }
 
+.pressed {
+    background: #1f6f6d;
+    color: white;
+    border: 1px solid #bdd4ce;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.pressed:hover {
+    background: #185958;
+    color: white;
+}
+
 .tabs {
     width: 900px;
     margin: 20px auto;

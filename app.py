@@ -13,16 +13,27 @@
 import os
 from sqlite3 import dbapi2 as sqlite3
 from flask import Flask, request, g, redirect, url_for, render_template, flash, session
-from datetime import date
-# from flask_session import Session
+from flask_session import Session
+from pathlib import Path
+
+from werkzeug.utils import secure_filename
+
+UPLOAD_FOLDER = './static/images'
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
+
+
 
 # create application
 app = Flask(__name__)
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.add_url_rule(
+    "/static/images/<name>", endpoint="download_file", build_only=True
+)
 
 # configure session
-# app.config['SESSION_PERMANENT'] = False
-# app.config['SESSION_TYPE'] = 'filesystem'
-# Session(app)
+app.config['SESSION_PERMANENT'] = False
+app.config['SESSION_TYPE'] = 'filesystem'
+Session(app)
 
 # Load default config and override config from an environment variable
 app.config.update(dict(
@@ -151,12 +162,12 @@ def main():
 
     if selected_category == 'All':
         cur = db.execute(
-            'SELECT id, title, description, location, event_date, event_time, category, organizer, image '
+            'SELECT id, title, description, location, event_date, event_time, category, organizer '
             'FROM events ORDER BY event_date ASC;'
         )
     else:
         cur = db.execute(
-            'SELECT id, title, description, location, event_date, event_time, category, organizer, image '
+            'SELECT id, title, description, location, event_date, event_time, category, organizer '
             'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
             [selected_category]
         )
@@ -179,47 +190,25 @@ def main():
 def add_event():
     """Add an event to the event register.
     These appear in /main and /profile."""
-    if 'username' not in session:
-        flash('Please sign in first.')
-        return redirect(url_for('login'))
-
     if session.get('account_type') != 'rso':
         flash('Only RSO account can add events')
         return redirect(url_for('main'))
 
     if request.method == 'POST':
-
         db = get_db()
-
-        event_date = request.form.get('event_date', '')
-
-        if event_date and event_date < str(date.today()):
-            flash('Event date cannot be in the past.')
-            return render_template('add_event.html')
-
-        description = request.form.get('description', '')
-
-        if len(description) > 300:
-            flash('Description must be 300 characters or fewer.')
-            return render_template('add_event.html')
-
         db.execute(
-            'INSERT INTO events (title, description, location, event_date, event_time, category, organizer, created_by, image) '
-            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);',
+            'INSERT INTO events (title, description, location, event_date, event_time, category, organizer) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?);',
             [
                 request.form['title'],
-                description,
+                request.form.get('description', ''),
                 request.form.get('location', ''),
-                event_date,
+                request.form.get('event_date', ''),
                 request.form.get('event_time', ''),
                 request.form.get('category', 'General'),
                 request.form.get('organizer', ''),
-                session['username'],
-                'default_event.png'  # fake image
             ]
-
         )
-
         db.commit()
         flash('New event was successfully posted!')
         return redirect(url_for('main'))
@@ -228,13 +217,9 @@ def add_event():
 
 @app.route('/main/<int:event_id>')
 def event_detail(event_id):
-    if 'username' not in session:
-        flash('Please sign in first.')
-        return redirect(url_for('login'))
-
     db = get_db()
     cur = db.execute(
-        'SELECT id, title, description, location, event_date, event_time, category, organizer, created_by, image '
+        'SELECT id, title, description, location, event_date, event_time, category, organizer '
         'FROM events WHERE id = ?;',
         [event_id]
     )
@@ -288,17 +273,24 @@ def profile():
 
     # Load actual event rows for the current user's RSVPs
     cur = db.execute('''
-        SELECT events.id, events.title, events.description, events.location, events.event_date, events.event_time, events.category
+        SELECT events.id, events.title, events.description
         FROM events
         JOIN rsvps ON events.id = rsvps.event_id
         WHERE rsvps.username = ?
         ORDER BY events.event_date ASC;
     ''', [session['username']])
-    saved_events = cur.fetchall()
+    rsvps = cur.fetchall()
 
-    return render_template('profile_layout.html', saved_events=saved_events)
+    # Log which buttons the user has pressed.
+    cur = db.execute('SELECT preference FROM preferences WHERE username = (?)', [session['username']])
+    preferences = cur.fetchall()
+    preferences: list = [row['preference'] for row in preferences]
+    pressed: dict = {}
+    for button in preferences:
+        pressed[button] = True
+    return render_template('profile_layout.html', rsvps=rsvps, image=get_image(), pressed=pressed)
 
-@app.route('/add_preferences', methods=['GET'])
+@app.route('/profile/add_preferences', methods=['GET'])
 def add_preferences():
     """Enables the user to select their preferences and add to a database."""
     # Insert preference into database, return to profile_layout.
@@ -308,25 +300,79 @@ def add_preferences():
         return redirect(url_for('login'))
 
     db = get_db()
+    db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
+               # Save selected preference for the logged-in user
+               [session['username'], request.args.get('preference')]
+               )
+    db.commit()
 
-    preference = request.args.get('preference')
-
-    # Check if preference already exists for this user
-    existing = db.execute(
-        'SELECT * FROM preferences WHERE username = ? AND preference = ?',
-        [session['username'], preference]
-    ).fetchone()
-
-    # Only insert if it doesn't already exist
-    if existing is None:
-        db.execute(
-            "INSERT INTO preferences (username, preference) VALUES (?, ?)",
-            [session['username'], preference]
-        )
+    # The preferences of a user should be unique. This is necessary for /profile.
+    cur = db.execute('SELECT preference FROM preferences WHERE username = (?)', [session['username']])
+    preferences = cur.fetchall()
+    preferences: list = [row['preference'] for row in preferences]
+    preferences = set(preferences)
+    preferences = list(preferences)
+    db.execute('DELETE FROM preferences WHERE username = (?)', [session['username']])
+    db.commit()
+    for i in range(len(preferences)):
+        db.execute('INSERT INTO preferences (username, preference) VALUES (?, ?)', [session['username'], preferences[i]])
         db.commit()
-
     return redirect(url_for('profile'))
 
+
+@app.route('/profile/subtract_preferences', methods=['GET'])
+def subtract_preferences():
+    """The user should be able to remove a preference. Here it is."""
+    db = get_db()
+    db.execute('DELETE FROM preferences WHERE username = (?) AND preference = (?)',
+                     [session['username'], request.args.get('preference')])
+    db.commit()
+    return redirect(url_for('profile'))
+
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+@app.route('/upload_image', methods=['GET', 'POST'])
+def upload_image():
+    if request.method == 'POST':
+        # check if the post request has the file part
+        if 'image' not in request.files:
+            flash('No file part')
+            return redirect(request.url)
+        file = request.files['image']
+        # If the user does not select a file, the browser submits an
+        # empty file without a filename.
+        if file.filename == '':
+            flash('No selected file')
+            return redirect(request.url)
+        if file and allowed_file(file.filename):
+            extension = file.filename.split('.')[1]
+            file.filename = session['username'] + '.' + extension
+            filename = secure_filename(file.filename)
+            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+            return redirect(url_for('profile'))
+    return '''
+    <!doctype html>
+    <title>Upload new File</title>
+    <h1>Upload new File</h1>
+    <form action=profile method=post enctype=multipart/form-data>
+      <input type=file name=file>
+      <input type=submit value=Upload>
+    </form>
+    '''
+
+def get_image():
+    extensions: list = ['.png', '.jpg', '.jpeg']
+    for file in os.listdir('./static/images/'):
+        if session['username'] + extensions[0] == file:
+            return './static/images/' + file
+        elif session['username'] + extensions[1] == file:
+            return './static/images/' + file
+        elif session['username'] + extensions[2] == file:
+            return './static/images/' + file
+    return '/static/images/default_user.png'
 
 def encryptor(password: str) -> str:
     "Encrypt a string."
@@ -379,82 +425,4 @@ def unrsvp(event_id):
     )
     db.commit()
     flash('RSVP removed.')
-    return redirect(url_for('main'))
-
-@app.route('/edit_event/<int:event_id>', methods=['GET', 'POST'])
-def edit_event(event_id):
-    if 'username' not in session:
-        flash('You must be logged in to update RSVP.')
-        return redirect(url_for('login'))
-
-    if session.get('account_type') != 'rso':
-        flash('Only RSO accounts can edit events.')
-        return redirect(url_for('main'))
-
-    db = get_db()
-    event = db.execute('SELECT * FROM events WHERE id = ?;', [event_id]).fetchone()
-
-    if event is None:
-        flash('Event not found.')
-        return redirect(url_for('main'))
-
-    if event['created_by'] != session.get('username'):
-        flash('You can only edit events you created.')
-        return redirect(url_for('main'))
-
-    if request.method == 'POST':
-
-        description = request.form.get('description', '')
-
-        if len(description) > 300:
-            flash('Description must be 300 characters or fewer.')
-            return render_template('edit_event.html', event=event)
-
-        db.execute(
-            '''UPDATE events
-               SET title=?, description=?, location=?, event_date=?, event_time=?, category=?, organizer=?
-               WHERE id=?;''',
-            [
-                request.form['title'],
-                description,
-                request.form.get('location', ''),
-                request.form.get('event_date', ''),
-                request.form.get('event_time', ''),
-                request.form.get('category', 'General'),
-                request.form.get('organizer', event['organizer']),
-                event_id,
-            ]
-        )
-        db.commit()
-        flash('Event updated successfully.')
-        return redirect(url_for('event_detail', event_id=event_id))
-
-    return render_template('edit_event.html', event=event)
-
-
-@app.route('/delete_event/<int:event_id>', methods=['POST'])
-def delete_event(event_id):
-    if 'username' not in session:
-        flash('You must be logged in to update RSVP.')
-        return redirect(url_for('login'))
-
-    if session.get('account_type') != 'rso':
-        flash('Only RSO accounts can delete events.')
-        return redirect(url_for('main'))
-
-    db = get_db()
-    event = db.execute('SELECT * FROM events WHERE id = ?;', [event_id]).fetchone()
-
-    if event is None:
-        flash('Event not found.')
-        return redirect(url_for('main'))
-
-    if event['created_by'] != session.get('username'):
-        flash('You can only delete events you created.')
-        return redirect(url_for('main'))
-
-    db.execute('DELETE FROM rsvps WHERE event_id = ?;', [event_id])
-    db.execute('DELETE FROM events WHERE id = ?;', [event_id])
-    db.commit()
-    flash('Event deleted.')
     return redirect(url_for('main'))

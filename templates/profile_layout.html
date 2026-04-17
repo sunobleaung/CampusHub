@@ -9,64 +9,110 @@
   <body>
     <div class="page">
       <h1 aria-label="Profile">Profile</h1>
-      <img src="static/images/default_user.png" width="50px" height="50px" id="profile_image">
+      <img src="{{ image }}" width="50px" height="50px" id="profile_image">
+      {% for message in get_flashed_messages() %}
+        <div class="flash">{{ message }}</div>
+      {% endfor %}
+      <form action="{{ url_for('upload_image') }}" method="POST" enctype="multipart/form-data">
+        <label>Change your profile image here.</label>
+        <input type="file" name="image" accept="image/png">
+        <button type="submit">Upload Picture</button>
+      </form>
       <!--My Interests-->
       <label for="flexbox" aria-label="My Interests">My Interests</label>
       <div class="container" id="flexbox">
         <div class="row">
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
-              <button type="submit" aria-label="Lecture" class="preference" name="preference" value="lecture">Lecture</button>
-            </form>
+            {% if not pressed['academic'] %}
+              <form action="{{ url_for('add_preferences') }}" method="GET">
+                <button type="submit" aria-label="Academic" class="preference" name="preference" value="academic">Academic</button>
+              </form>
+            {% else %}
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+                <button  type="submit" aria-label="Academic" class="pressed" name="preference" value="academic">Academic</button>
+              </form>
+            {% endif %}
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
-              <button type="submit" aria-label="Games" class="preference" name="preference" value="games">Games</button>
-            </form>
+            {% if not pressed['social'] %}
+              <form action="{{ url_for('add_preferences') }}" method="GET">
+                <button type="submit" aria-label="Social" class="preference" name="preference" value="social">Social</button>
+              </form>
+            {% else %}
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+                <button  type="submit" aria-label="Social" class="pressed" name="preference" value="social">Social</button>
+              </form>
+            {% endif %}
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
-              <button type="submit" aria-label="Career" class="preference" name="preference" value="career">Career</button>
-            </form>
+            {% if not pressed['sports'] %}
+              <form action="{{ url_for('add_preferences') }}" method="GET">
+                <button type="submit" aria-label="Sports" class="preference" name="preference" value="sports">Sports</button>
+              </form>
+            {% else %}
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+                <button  type="submit" aria-label="Sports" class="pressed" name="preference" value="sports">Sports</button>
+              </form>
+            {% endif %}
           </div>
         </div>
         <div class="row">
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
-              <button type="submit" aria-label="Sport" class="preference" name="preference" value="sport">Sport</button>
-            </form>
+            {% if not pressed['career'] %}
+              <form action="{{ url_for('add_preferences') }}" method="GET">
+                <button type="submit" aria-label="Career" class="preference" name="preference" value="career">Career</button>
+              </form>
+            {% else %}
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+                <button  type="submit" aria-label="Career" class="pressed" name="preference" value="career">Career</button>
+              </form>
+            {% endif %}
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
-              <button type="submit" aria-label="Community" class="preference" name="preference" value="community">Community</button>
-            </form>
+            {% if not pressed['arts&culture'] %}
+              <form action="{{ url_for('add_preferences') }}" method="GET">
+                <button type="submit" aria-label="Arts & Culture" class="preference" name="preference" value="arts&culture">Arts & Culture</button>
+              </form>
+            {% else %}
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+                <button  type="submit" aria-label="Arts & Culture" class="pressed" name="preference" value="arts&culture">Arts & Culture</button>
+              </form>
+            {% endif %}
           </div>
           <div class="col-2">
-            <form action="{{ url_for('add_preferences') }}" method="GET" >
-              <button type="submit" aria-label="Clubs" class="preference" name="preference" value="clubs">Clubs</button>
-            </form>
+            {% if not pressed['health&wellness'] %}
+              <form action="{{ url_for('add_preferences') }}" method="GET">
+                <button type="submit" aria-label="Health & Wellness" class="preference" name="preference" value="health&wellness">Health & Wellness</button>
+              </form>
+            {% else %}
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+                <button  type="submit" aria-label="Health & Wellness" class="pressed" name="preference" value="health&wellness">Health & Wellness</button>
+              </form>
+            {% endif %}
+          </div>
+          <div class="col-2">
+            {% if not pressed['club'] %}
+              <form action="{{ url_for('add_preferences') }}" method="GET">
+                <button type="submit" aria-label="Club" class="preference" name="preference" value="club">Club</button>
+              </form>
+            {% else %}
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+                <button type="submit" aria-label="Club" class="pressed" name="preference" value="club">Club</button>
+              </form>
+            {% endif %}
           </div>
         </div>
       </div>
     <!-- Saved Events -->
-    <h2 aria-label="Saved Events">Saved Events</h2>
+    <label aria-label="Saved Events">RSVPS</label>
     <ul class="events">
-      {% for event in saved_events %}
-      <li aria-label="{{ event['title'] }}">
-      <h2 aria-label="{{ event['title'] }}">{{ event['title'] }}</h2>
-      {% if event['description'] %}
-        <p>{{ event['description'] }}</p>
-      {% endif %}
-      {% if event['event_date'] %}
-        <p>{{ event['event_date'] }}{% if event['event_time'] %} · {{ event['event_time'] }}{% endif %}</p>
-      {% endif %}
-      {% if event['location'] %}
-        <p>{{ event['location'] }}</p>
-      {% endif %}
-      {% if event['category'] %}
-        <p>Category: {{ event['category'] }}</p>
-      {% endif %}
-    </li>
+      {% for event in rsvps %}
+        <li aria-label="{{ event['title'] }}">
+          <h2 aria-label="{{ event['title'] }}">{{ event['title'] }}</h2>
+          {% if event['description'] %}
+            <p>{{ event['description']|safe }}</p>
+          {% endif %}
+        </li>
       {% else %}
         <li aria-label="No events here so far"><em>No events here so far</em></li>
       {% endfor %}
