@@ -35,10 +35,10 @@ class Tests(unittest.TestCase):
             db = campus_hub.get_db()
             db.execute(
                 '''INSERT INTO events
-                (title, description, location, event_date, event_time, category, organizer)
-                VALUES (?, ?, ?, ?, ?, ?, ?)''',
+                (title, description, location, event_date, event_time, category, organizer, created_by)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)''',
                 ['Test Event', '<strong>HTML</strong> allowed here', 'Test Location',
-                 '2026-04-06', '12:00', 'General', 'Test Organizer']
+                 '2026-04-06', '12:00', 'General', 'Test Organizer', 'rokin']
             )
             db.commit()
 
