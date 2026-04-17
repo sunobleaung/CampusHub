@@ -278,7 +278,15 @@ def profile():
     ''', [session['username']])
     saved_events = cur.fetchall()
 
-    return render_template('profile_layout.html', saved_events=saved_events)
+    cur2 = db.execute('SELECT preference FROM preferences WHERE username = ?;',
+                      [session['username']])
+    prefs = set()
+    rows = cur2.fetchall()
+
+    for row in rows:
+        prefs.add(row['preference'])
+
+    return render_template('profile_layout.html', saved_events=saved_events, prefs=prefs)
 
 @app.route('/add_preferences', methods=['GET'])
 def add_preferences():
@@ -290,10 +298,24 @@ def add_preferences():
         return redirect(url_for('login'))
 
     db = get_db()
-    db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
+    pref = request.args.get('preference')
+
+    # Checks if preference already exists
+    existing = db.execute('SELECT * FROM preferences WHERE username = ? AND preference = ?;',
+                          [session['username'], pref]).fetchone()
+
+    # Toggle off
+    if existing:
+        db.execute('DELETE FROM preferences WHERE username = ? AND preference = ?;',
+                   [session['username'], pref])
+
+    # Toggle on
+    else:
+        db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
                # Save selected preference for the logged-in user
-               [session['username'], request.args.get('preference')]
+               [session['username'], pref]
                )
+
     db.commit()
     return redirect(url_for('profile'))
 
