@@ -204,8 +204,8 @@ def add_event():
             return render_template('add_event.html')
 
         db.execute(
-            'INSERT INTO events (title, description, location, event_date, event_time, category, organizer, created_by) '
-            'VALUES (?, ?, ?, ?, ?, ?, ?, ?);',
+            'INSERT INTO events (title, description, location, event_date, event_time, category, organizer, created_by, image) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);',
             [
                 request.form['title'],
                 description,
@@ -215,6 +215,7 @@ def add_event():
                 request.form.get('category', 'General'),
                 request.form.get('organizer', ''),
                 session['username'],
+                'default_event.png'  # fake image
             ]
 
         )

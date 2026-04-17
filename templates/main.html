@@ -1,6 +1,7 @@
 {% extends "layout.html" %}
 
 {% block aside %}
+
   <h2>Campus Events</h2>
 
   <div class="aside-wrap">
@@ -29,6 +30,7 @@
   <ul class="events" id="eventsList">
     {% for event in events %}
       <li data-cat="{{ event['category'] }}">
+        <img src="{{ url_for('static', filename='images/' + event['image']) }}" width="100">
         <h2><a href="{{ url_for('event_detail', event_id=event.id) }}">{{ event['title'] }}</a></h2>
         {% if event['description'] %}<p>{{ event['description'] }}</p>{% endif %}
         {% if event['event_date'] %}<p> {{ event['event_date'] }}{% if event['event_time'] %} · {{ event['event_time'] }}{% endif %}</p>{% endif %}
