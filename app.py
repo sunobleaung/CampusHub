@@ -151,12 +151,12 @@ def main():
 
     if selected_category == 'All':
         cur = db.execute(
-            'SELECT id, title, description, location, event_date, event_time, category, organizer '
+            'SELECT id, title, description, location, event_date, event_time, category, organizer, image '
             'FROM events ORDER BY event_date ASC;'
         )
     else:
         cur = db.execute(
-            'SELECT id, title, description, location, event_date, event_time, category, organizer '
+            'SELECT id, title, description, location, event_date, event_time, category, organizer, image '
             'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
             [selected_category]
         )
@@ -234,7 +234,7 @@ def event_detail(event_id):
 
     db = get_db()
     cur = db.execute(
-        'SELECT id, title, description, location, event_date, event_time, category, organizer, created_by '
+        'SELECT id, title, description, location, event_date, event_time, category, organizer, created_by, image '
         'FROM events WHERE id = ?;',
         [event_id]
     )
