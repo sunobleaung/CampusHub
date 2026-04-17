@@ -13,6 +13,7 @@
 import os
 from sqlite3 import dbapi2 as sqlite3
 from flask import Flask, request, g, redirect, url_for, render_template, flash, session
+from datetime import date
 # from flask_session import Session
 
 # create application
@@ -150,12 +151,12 @@ def main():
 
     if selected_category == 'All':
         cur = db.execute(
-            'SELECT id, title, description, location, event_date, event_time, category, organizer '
+            'SELECT id, title, description, location, event_date, event_time, category, organizer, image '
             'FROM events ORDER BY event_date ASC;'
         )
     else:
         cur = db.execute(
-            'SELECT id, title, description, location, event_date, event_time, category, organizer '
+            'SELECT id, title, description, location, event_date, event_time, category, organizer, image '
             'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
             [selected_category]
         )
@@ -187,21 +188,38 @@ def add_event():
         return redirect(url_for('main'))
 
     if request.method == 'POST':
+
         db = get_db()
+
+        event_date = request.form.get('event_date', '')
+
+        if event_date and event_date < str(date.today()):
+            flash('Event date cannot be in the past.')
+            return render_template('add_event.html')
+
+        description = request.form.get('description', '')
+
+        if len(description) > 300:
+            flash('Description must be 300 characters or fewer.')
+            return render_template('add_event.html')
+
         db.execute(
-            'INSERT INTO events (title, description, location, event_date, event_time, category, organizer, created_by) '
-            'VALUES (?, ?, ?, ?, ?, ?, ?, ?);',
+            'INSERT INTO events (title, description, location, event_date, event_time, category, organizer, created_by, image) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);',
             [
                 request.form['title'],
-                request.form.get('description', ''),
+                description,
                 request.form.get('location', ''),
-                request.form.get('event_date', ''),
+                event_date,
                 request.form.get('event_time', ''),
                 request.form.get('category', 'General'),
                 request.form.get('organizer', ''),
                 session['username'],
+                'default_event.png'  # fake image
             ]
+
         )
+
         db.commit()
         flash('New event was successfully posted!')
         return redirect(url_for('main'))
@@ -216,7 +234,7 @@ def event_detail(event_id):
 
     db = get_db()
     cur = db.execute(
-        'SELECT id, title, description, location, event_date, event_time, category, organizer, created_by '
+        'SELECT id, title, description, location, event_date, event_time, category, organizer, created_by, image '
         'FROM events WHERE id = ?;',
         [event_id]
     )
@@ -270,7 +288,7 @@ def profile():
 
     # Load actual event rows for the current user's RSVPs
     cur = db.execute('''
-        SELECT events.id, events.title, events.description
+        SELECT events.id, events.title, events.description, events.location, events.event_date, events.event_time, events.category
         FROM events
         JOIN rsvps ON events.id = rsvps.event_id
         WHERE rsvps.username = ?
@@ -278,15 +296,7 @@ def profile():
     ''', [session['username']])
     saved_events = cur.fetchall()
 
-    cur2 = db.execute('SELECT preference FROM preferences WHERE username = ?;',
-                      [session['username']])
-    prefs = set()
-    rows = cur2.fetchall()
-
-    for row in rows:
-        prefs.add(row['preference'])
-
-    return render_template('profile_layout.html', saved_events=saved_events, prefs=prefs)
+    return render_template('profile_layout.html', saved_events=saved_events)
 
 @app.route('/add_preferences', methods=['GET'])
 def add_preferences():
@@ -298,25 +308,23 @@ def add_preferences():
         return redirect(url_for('login'))
 
     db = get_db()
-    pref = request.args.get('preference')
 
-    # Checks if preference already exists
-    existing = db.execute('SELECT * FROM preferences WHERE username = ? AND preference = ?;',
-                          [session['username'], pref]).fetchone()
+    preference = request.args.get('preference')
 
-    # Toggle off
-    if existing:
-        db.execute('DELETE FROM preferences WHERE username = ? AND preference = ?;',
-                   [session['username'], pref])
+    # Check if preference already exists for this user
+    existing = db.execute(
+        'SELECT * FROM preferences WHERE username = ? AND preference = ?',
+        [session['username'], preference]
+    ).fetchone()
 
-    # Toggle on
-    else:
-        db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
-               # Save selected preference for the logged-in user
-               [session['username'], pref]
-               )
+    # Only insert if it doesn't already exist
+    if existing is None:
+        db.execute(
+            "INSERT INTO preferences (username, preference) VALUES (?, ?)",
+            [session['username'], preference]
+        )
+        db.commit()
 
-    db.commit()
     return redirect(url_for('profile'))
 
 
@@ -395,13 +403,20 @@ def edit_event(event_id):
         return redirect(url_for('main'))
 
     if request.method == 'POST':
+
+        description = request.form.get('description', '')
+
+        if len(description) > 300:
+            flash('Description must be 300 characters or fewer.')
+            return render_template('edit_event.html', event=event)
+
         db.execute(
             '''UPDATE events
                SET title=?, description=?, location=?, event_date=?, event_time=?, category=?, organizer=?
                WHERE id=?;''',
             [
                 request.form['title'],
-                request.form.get('description', ''),
+                description,
                 request.form.get('location', ''),
                 request.form.get('event_date', ''),
                 request.form.get('event_time', ''),

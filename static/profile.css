@@ -1,36 +1,41 @@
-.profile-header {
+body {
+    font-family: sans-serif;
+    background: #f3f4f1;
+}
+
+h1 {
     text-align: center;
-    margin-bottom: 25px;
+    border-bottom: 2px solid #d6ddd6;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    color: #1f6f6d;
+}
+
+h2 {
+    color: #1f6f6d;
+    margin-bottom: 10px;
+}
+
+/*The box*/
+.page {
+    width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+    background: white;
+    border: 2px solid #d6ddd6;
+    border-radius: 10px;
 }
 
 #profile_image {
-    width: 90px;
-    height: 90px;
+    width: 70px;
+    height: 70px;
     display: block;
     margin: 10px auto;
     border-radius: 50%;
     border: 1px solid #d6ddd6;
-    background: #e5f1ee;
-    padding: 10px;
 }
 
-.profile-name {
-    color: #1f6f6d;
-    margin-bottom: 8px;
-}
-
-.profile-subtitle {
-    color: #6f7f73;
-    font-size: 14px;
-    margin-top: 0;
-}
-
-/*Section space*/
-.profile-section {
-    margin-bottom: 25px;
-}
-
-/*Section titles*/
+/*Section title*/
 label {
     display: block;
     font-size: 20px;
@@ -38,7 +43,7 @@ label {
     margin-bottom: 10px;
 }
 
-/*Interest container*/
+/*Interests container*/
 .container {
     text-align: center;
     margin-bottom: 20px;
@@ -51,22 +56,14 @@ label {
 .col-2 {
     display: inline-block;
     margin: 5px;
-    width: 30%;
 }
 
-.col-2 form {
-    margin: 0;
-}
-
-/*Interests buttons*/
 .preference {
-    width: 100%;
     background: #e5f1ee;
     color: #1f6f6d;
     border: 1px solid #bdd4ce;
     padding: 8px 12px;
     cursor: pointer;
-    border-radius: 20px;
 }
 
 .preference:hover {
@@ -74,32 +71,55 @@ label {
     color: white;
 }
 
-/*Saved events*/
-.saved-events-list {
+.tabs {
+    width: 900px;
+    margin: 20px auto;
+    text-align: center;
+}
+
+.tabs form {
+    display: inline;
+}
+
+.tabs button {
+    background: none;
+    color: #1f6f6d;
+    font-weight: bold;
+    margin: 0 15px;
+    cursor: pointer;
+    border: none;
+}
+
+.tabs button:hover {
+    text-decoration: underline;
+}
+
+/*Add button css*/
+.tabs .btn-add {
+    position: fixed;
+    bottom: 3rem;
+    right: 5rem;
+
+    padding: .45rem 1rem;
+    background-color: lightgreen;
+    color: white;
+    text-decoration: none;
+    box-shadow: 2px 2px 5px gray;
+    text-shadow: 2px 2px 8px gray;
+
+    border-radius: 4px;
+    transition: background .15s;
+}
+.tabs .btn-add:hover {
+    background-color: darkgreen;
+}
+
+.events {
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.saved-events-list li {
-    margin-bottom: 15px;
-    padding: 15px;
-    border: 1px solid #d6ddd6;
-    border-radius: 8px;
-    background: #f3f4f1;
-}
-
-.saved-events-list h2 {
-    margin-bottom: 8px;
-    color: #1f6f6d;
-}
-
-.saved-events-list p {
-    margin: 6px 0;
-    color: #4f5f52;
-}
-
-.preference.active {
-    background: #1f6f6d;
-    color: white;
-}
+/*.events        { list-style: none; margin: 0; padding: 0; }*/
+/*.events li     { margin: 0.8em 1.2em; }*/
+/*.events li h2  { margin-left: -1em; }*/
