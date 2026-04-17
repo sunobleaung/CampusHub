@@ -197,14 +197,20 @@ def add_event():
             flash('Event date cannot be in the past.')
             return render_template('add_event.html')
 
+        description = request.form.get('description', '')
+
+        if len(description) > 300:
+            flash('Description must be 300 characters or fewer.')
+            return render_template('add_event.html')
+
         db.execute(
             'INSERT INTO events (title, description, location, event_date, event_time, category, organizer, created_by) '
             'VALUES (?, ?, ?, ?, ?, ?, ?, ?);',
             [
                 request.form['title'],
-                request.form.get('description', ''),
+                description,
                 request.form.get('location', ''),
-                request.form.get('event_date', ''),
+                event_date,
                 request.form.get('event_time', ''),
                 request.form.get('category', 'General'),
                 request.form.get('organizer', ''),
@@ -396,13 +402,20 @@ def edit_event(event_id):
         return redirect(url_for('main'))
 
     if request.method == 'POST':
+
+        description = request.form.get('description', '')
+
+        if len(description) > 300:
+            flash('Description must be 300 characters or fewer.')
+            return render_template('edit_event.html', event=event)
+
         db.execute(
             '''UPDATE events
                SET title=?, description=?, location=?, event_date=?, event_time=?, category=?, organizer=?
                WHERE id=?;''',
             [
                 request.form['title'],
-                request.form.get('description', ''),
+                description,
                 request.form.get('location', ''),
                 request.form.get('event_date', ''),
                 request.form.get('event_time', ''),
