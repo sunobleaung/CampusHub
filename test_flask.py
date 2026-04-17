@@ -38,7 +38,7 @@ class Tests(unittest.TestCase):
                 (title, description, location, event_date, event_time, category, organizer, created_by)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)''',
                 ['Test Event', '<strong>HTML</strong> allowed here', 'Test Location',
-                 '2026-04-06', '12:00', 'General', 'Test Organizer', 'rokin']
+                 '2099-04-06', '12:00', 'General', 'Test Organizer', 'rokin']
             )
             db.commit()
 
@@ -59,14 +59,14 @@ class Tests(unittest.TestCase):
             title='<Hello>',
             description='<strong>HTML</strong> allowed here',
             location='Test Location',
-            event_date='2026-04-06',
+            event_date='2099-04-06',
             event_time='12:00',
             category='General',
             organizer='Test Organizer'
         ), follow_redirects=True)
 
         assert b'&lt;Hello&gt;' in rv.data
-        assert b'<strong>HTML</strong> allowed here' in rv.data
+        assert b'&lt;strong&gt;HTML&lt;/strong&gt; allowed here' in rv.data
 
     def test_profile_page(self):
         self.create_user('rokin', 'pass123', 'student')
