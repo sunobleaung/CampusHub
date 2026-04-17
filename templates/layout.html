@@ -13,6 +13,7 @@
                 <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CampusHub Logo" class="logo">
             </a>
         </div>
+        {% if session.get('username') %}
         <div class="nav-right">
             <form action="{{ url_for('logout') }}" method="POST">
                 <button type="submit" aria-label="Logout" class="button">Logout</button>
@@ -24,6 +25,7 @@
                 <button type="submit" aria-label="Profile" class="button">Profile</button>
             </form>
         </div>
+        {% endif %}
     </div>
 
   <div class="page">
