@@ -28,7 +28,7 @@
                 <button type="submit" aria-label="Academic" class="preference" name="preference" value="academic">Academic</button>
               </form>
             {% else %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
                 <button  type="submit" aria-label="Academic" class="pressed" name="preference" value="academic">Academic</button>
               </form>
             {% endif %}
@@ -39,7 +39,7 @@
                 <button type="submit" aria-label="Social" class="preference" name="preference" value="social">Social</button>
               </form>
             {% else %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
                 <button  type="submit" aria-label="Social" class="pressed" name="preference" value="social">Social</button>
               </form>
             {% endif %}
@@ -50,7 +50,7 @@
                 <button type="submit" aria-label="Sports" class="preference" name="preference" value="sports">Sports</button>
               </form>
             {% else %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
                 <button  type="submit" aria-label="Sports" class="pressed" name="preference" value="sports">Sports</button>
               </form>
             {% endif %}
@@ -63,7 +63,7 @@
                 <button type="submit" aria-label="Career" class="preference" name="preference" value="career">Career</button>
               </form>
             {% else %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
                 <button  type="submit" aria-label="Career" class="pressed" name="preference" value="career">Career</button>
               </form>
             {% endif %}
@@ -74,7 +74,7 @@
                 <button type="submit" aria-label="Arts & Culture" class="preference" name="preference" value="arts&culture">Arts & Culture</button>
               </form>
             {% else %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
                 <button  type="submit" aria-label="Arts & Culture" class="pressed" name="preference" value="arts&culture">Arts & Culture</button>
               </form>
             {% endif %}
@@ -85,7 +85,7 @@
                 <button type="submit" aria-label="Health & Wellness" class="preference" name="preference" value="health&wellness">Health & Wellness</button>
               </form>
             {% else %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
                 <button  type="submit" aria-label="Health & Wellness" class="pressed" name="preference" value="health&wellness">Health & Wellness</button>
               </form>
             {% endif %}
@@ -96,7 +96,7 @@
                 <button type="submit" aria-label="Club" class="preference" name="preference" value="club">Club</button>
               </form>
             {% else %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="GET">
                 <button type="submit" aria-label="Club" class="pressed" name="preference" value="club">Club</button>
               </form>
             {% endif %}

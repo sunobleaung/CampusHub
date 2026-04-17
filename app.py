@@ -290,7 +290,7 @@ def profile():
         pressed[button] = True
     return render_template('profile_layout.html', rsvps=rsvps, image=get_image(), pressed=pressed)
 
-@app.route('/add_preferences', methods=['GET'])
+@app.route('/profile/add_preferences', methods=['GET'])
 def add_preferences():
     """Enables the user to select their preferences and add to a database."""
     # Insert preference into database, return to profile_layout.
@@ -318,6 +318,17 @@ def add_preferences():
         db.execute('INSERT INTO preferences (username, preference) VALUES (?, ?)', [session['username'], preferences[i]])
         db.commit()
     return redirect(url_for('profile'))
+
+
+@app.route('/profile/subtract_preferences', methods=['GET'])
+def subtract_preferences():
+    """The user should be able to remove a preference. Here it is."""
+    db = get_db()
+    db.execute('DELETE FROM preferences WHERE username = (?) AND preference = (?)',
+                     [session['username'], request.args.get('preference')])
+    db.commit()
+    return redirect(url_for('profile'))
+
 
 def allowed_file(filename):
     return '.' in filename and \
