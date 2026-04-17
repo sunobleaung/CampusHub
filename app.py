@@ -12,7 +12,7 @@
 
 import os
 from sqlite3 import dbapi2 as sqlite3
-from flask import Flask, request, g, redirect, url_for, render_template, flash, session, send_from_directory
+from flask import Flask, request, g, redirect, url_for, render_template, flash, session
 from flask_session import Session
 from pathlib import Path
 
@@ -281,8 +281,14 @@ def profile():
     ''', [session['username']])
     rsvps = cur.fetchall()
 
-    image = get_image()
-    return render_template('profile_layout.html', rsvps=rsvps, username=session['username'], image=image)
+    # Log which buttons the user has pressed.
+    cur = db.execute('SELECT preference FROM preferences WHERE username = (?)', [session['username']])
+    preferences = cur.fetchall()
+    preferences: list = [row['preference'] for row in preferences]
+    pressed: dict = {}
+    for button in preferences:
+        pressed[button] = True
+    return render_template('profile_layout.html', rsvps=rsvps, image=get_image(), pressed=pressed)
 
 @app.route('/add_preferences', methods=['GET'])
 def add_preferences():
@@ -299,11 +305,19 @@ def add_preferences():
                [session['username'], request.args.get('preference')]
                )
     db.commit()
-    return redirect(url_for('profile'))
 
-@app.route('/static/images/<name>')
-def download_file(name):
-    return send_from_directory(app.config["UPLOAD_FOLDER"], name)
+    # The preferences of a user should be unique. This is necessary for /profile.
+    cur = db.execute('SELECT preference FROM preferences WHERE username = (?)', [session['username']])
+    preferences = cur.fetchall()
+    preferences: list = [row['preference'] for row in preferences]
+    preferences = set(preferences)
+    preferences = list(preferences)
+    db.execute('DELETE FROM preferences WHERE username = (?)', [session['username']])
+    db.commit()
+    for i in range(len(preferences)):
+        db.execute('INSERT INTO preferences (username, preference) VALUES (?, ?)', [session['username'], preferences[i]])
+        db.commit()
+    return redirect(url_for('profile'))
 
 def allowed_file(filename):
     return '.' in filename and \
@@ -341,17 +355,12 @@ def upload_image():
 def get_image():
     extensions: list = ['.png', '.jpg', '.jpeg']
     for file in os.listdir('./static/images/'):
-        print(f'iterating; {file}, {session['username'] + extensions[0]}')
         if session['username'] + extensions[0] == file:
-            print('returned right thing')
             return './static/images/' + file
         elif session['username'] + extensions[1] == file:
-            print('returned right thing')
             return './static/images/' + file
         elif session['username'] + extensions[2] == file:
-            print('returned right thing')
             return './static/images/' + file
-    print('here')
     return '/static/images/default_user.png'
 
 def encryptor(password: str) -> str:
