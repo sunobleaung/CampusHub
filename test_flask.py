@@ -97,7 +97,7 @@ class Tests(unittest.TestCase):
         self.create_user('rokin', 'pass123', 'student')
         self.login_user('rokin', 'pass123')
 
-        rv = self.app.get('/add_preferences', query_string=dict(
+        rv = self.app.get('/profile/add_preferences', query_string=dict(
             preference='lecture'
         ), follow_redirects=True)
 
@@ -110,6 +110,24 @@ class Tests(unittest.TestCase):
                 ['rokin', 'lecture']
             ).fetchone()
             assert row is not None
+
+    def test_subtract_preference(self):
+        self.create_user('lorenz', 'hunter', 'student')
+        self.login_user('lorenz', 'hunter')
+
+        rv = self.app.get('/profile/add_preferences', query_string=dict(
+            preference='lecture'
+        ), follow_redirects=True)
+
+        assert rv.status_code == 200
+
+        with campus_hub.app.app_context():
+            db = campus_hub.get_db()
+            row = db.execute(
+                'DELETE FROM preferences WHERE username = ? AND preference = ?',
+                ['lorenz', 'lecture']
+            ).fetchone()
+            assert row is None
 
 if __name__ == "__main__":
     unittest.main()
