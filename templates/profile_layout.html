@@ -49,15 +49,24 @@
         </div>
       </div>
     <!-- Saved Events -->
-    <label aria-label="Saved Events">Saved Events</label>
+    <h2 aria-label="Saved Events">Saved Events</h2>
     <ul class="events">
       {% for event in saved_events %}
-        <li aria-label="{{ event['title'] }}">
-          <h2 aria-label="{{ event['title'] }}">{{ event['title'] }}</h2>
-          {% if event['description'] %}
-            <p>{{ event['description']|safe }}</p>
-          {% endif %}
-        </li>
+      <li aria-label="{{ event['title'] }}">
+      <h2 aria-label="{{ event['title'] }}">{{ event['title'] }}</h2>
+      {% if event['description'] %}
+        <p>{{ event['description'] }}</p>
+      {% endif %}
+      {% if event['event_date'] %}
+        <p>{{ event['event_date'] }}{% if event['event_time'] %} · {{ event['event_time'] }}{% endif %}</p>
+      {% endif %}
+      {% if event['location'] %}
+        <p>{{ event['location'] }}</p>
+      {% endif %}
+      {% if event['category'] %}
+        <p>Category: {{ event['category'] }}</p>
+      {% endif %}
+    </li>
       {% else %}
         <li aria-label="No events here so far"><em>No events here so far</em></li>
       {% endfor %}

@@ -1,13 +1,15 @@
 DROP TABLE if exists events;
 CREATE TABLE events (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  title       TEXT    NOT NULL,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
   description TEXT,
-  location    TEXT,
-  event_date  TEXT,
-  event_time  TEXT,
-  category    TEXT    DEFAULT 'General',
-  organizer   TEXT
+  location TEXT,
+  event_date TEXT,
+  event_time TEXT,
+  category TEXT DEFAULT 'General',
+  organizer TEXT,
+  created_by TEXT,
+  image TEXT DEFAULT 'default_event.png'
 );
 
 drop table if exists login;
