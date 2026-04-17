@@ -55,7 +55,7 @@
         <li aria-label="{{ event['title'] }}">
           <h2 aria-label="{{ event['title'] }}">{{ event['title'] }}</h2>
           {% if event['description'] %}
-            <p>{{ event['description']|safe }}</p>
+            <p>{{ event['description'] }}</p>
           {% endif %}
         </li>
       {% else %}
