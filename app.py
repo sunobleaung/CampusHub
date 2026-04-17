@@ -290,11 +290,23 @@ def add_preferences():
         return redirect(url_for('login'))
 
     db = get_db()
-    db.execute("INSERT INTO preferences (username, preference) VALUES (?, ?)",
-               # Save selected preference for the logged-in user
-               [session['username'], request.args.get('preference')]
-               )
-    db.commit()
+
+    preference = request.args.get('preference')
+
+    # Check if preference already exists for this user
+    existing = db.execute(
+        'SELECT * FROM preferences WHERE username = ? AND preference = ?',
+        [session['username'], preference]
+    ).fetchone()
+
+    # Only insert if it doesn't already exist
+    if existing is None:
+        db.execute(
+            "INSERT INTO preferences (username, preference) VALUES (?, ?)",
+            [session['username'], preference]
+        )
+        db.commit()
+
     return redirect(url_for('profile'))
 
 
