@@ -287,7 +287,7 @@ def profile():
 
     # Load actual event rows for the current user's RSVPs
     cur = db.execute('''
-        SELECT events.id, events.title, events.description
+        SELECT events.id, events.title, events.description, events.location, events.event_date, events.event_time, events.category
         FROM events
         JOIN rsvps ON events.id = rsvps.event_id
         WHERE rsvps.username = ?
