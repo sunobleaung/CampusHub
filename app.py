@@ -160,19 +160,48 @@ def main():
 
     selected_category = request.args.get('category', 'All')
 
+    db.execute('DELETE FROM temp')
+    db.commit()
     if selected_category == 'All':
         cur = db.execute(
             'SELECT id, title, description, location, event_date, event_time, category, organizer '
             'FROM events ORDER BY event_date ASC;'
         )
-    else:
+    elif selected_category != 'All' and selected_category != 'preference':
         cur = db.execute(
             'SELECT id, title, description, location, event_date, event_time, category, organizer '
             'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
             [selected_category]
         )
+    elif selected_category == 'preference':
+        preferences = db.execute('SELECT preference FROM preferences WHERE username = (?)',
+                                 [session['username']])
+        preferences = preferences.fetchall()
+        preferences = [row['preference'] for row in preferences]
+        for preference in preferences:
+            cur = db.execute(
+                'SELECT id, title, description, location, event_date, event_time, category, organizer '
+                'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
+                [preference]
+            )
+            s = cur.fetchall()
+            s = [row['preference'] for row in s]
+            # add this to another db.
+            db.execute(
+                'INSERT INTO temp VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                [s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]]
+            )
+            db.commit()
 
-    events = cur.fetchall()
+    # events which conform only to user preferences added to the database 'temp'.
+    if selected_category != 'preference':
+        events = cur.fetchall()
+    else:
+        cur = db.execute(
+            'SELECT id, title, description, location, event_date, event_time, category, organizer '
+            'FROM events ORDER BY event_date ASC;'
+        )
+        events = cur.fetchall()
 
     user_rsvps = set()
     # Load current user's RSVP ids so templates can show RSVP state
