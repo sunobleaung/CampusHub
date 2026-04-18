@@ -19,11 +19,6 @@
         <form action="{{ url_for('profile') }}" method="POST">
           <button type="submit" aria-label="Profile" class="button" disabled>Profile</button>
         </form>
-        {% if session.get('account_type') == 'rso' %}
-          <form action="{{ url_for('add_event') }}" method="GET">
-            <button type="submit" aria-label="Add Event" class="btn-add">Add event</button>
-          </form>
-        {% endif %}
       </ul>
     </div>
     <div class="page">
