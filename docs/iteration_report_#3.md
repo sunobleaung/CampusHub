@@ -22,9 +22,7 @@
   - Database no longer re-initialized on every login.
   - Authentication at login.
   - ### Not finished
-
   - ### Issues
-
   ## Lorenz
   - ### Completed
   - Add ability to change profile image
@@ -46,7 +44,6 @@
 
 ### Not finished
 
-
 ### Issues
 
   ## Kevin
@@ -54,9 +51,7 @@
   - CSS
   - Filter for /main
   - ### Not finished
-
   - ### Issues
-
 
 # What was planned but *not* finished
  - Cannot filter by preferences
@@ -71,7 +66,6 @@
 # One tool or process which was especially helpful and why.
   -
 
-## One important thing each of us learned in the iteration.
   ### Noble
   -
   ### Lorenz
