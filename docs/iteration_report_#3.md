@@ -14,7 +14,8 @@
   - Additionally, the design of the profile page was improved by organizing it into sections such as profile information, interests, and saved events, and styling was updated to ensure consistency with the main events page.
 
   ## Rokin
-
+  - Worked on fixing issues from the issue list and improving overall consistency
+  - See below for details.
 
 # What was completed
   ## Noble
@@ -34,14 +35,31 @@
 
   ## Rokin
 
-### Completed
-- 
+- ### Completed
+  - Worked on fixing issues from the issue list and improving overall consistency
+  - Added backend validation:
+    - Prevent events from being created in the past
+    - Limit description length
+  - Fixed duplicate preferences issue (prevent same preference being added multiple times)
+  - Removed unsafe `|safe` usage across templates to fix XSS vulnerability
+  - Fixed integration issues between schema, backend queries, and templates (especially image field mismatches)
+  - Updated queries to include required fields (e.g., image) to prevent runtime/template errors
+  - Fixed failing tests:
+    - Updated test data to use future dates (to pass validation)
+    - Updated test expectations for escaped HTML output
+    - Resolved schema-related test errors
+  - Cleaned up inconsistencies across templates and routes to improve stability
 
-### Not finished
-- 
+- ### Not finished
+  - Implement customizable event images
+  - Implement customizable profile images
 
-### Issues
-- 
+- ### Issues
+  - Tests were failing due to new validations (past date restriction) conflicting with old test data
+  - HTML escaping changes broke existing test expectations
+  - Schema and template mismatches caused runtime errors (e.g., missing image field)
+
+
 
 ### In progress / next steps
 -
@@ -104,6 +122,9 @@
   ### Lorenz
   - 
   ### Rokin
-  - 
+  - Add restrictions for username and password (length/format validation)
+  - Complete customizable event and profile image features
+  - Continue thorough integration testing and fix remaining inconsistencies
+
   ### Kevin
   - I will be responsible for the overall CSS and will be taking on issues if i can.
