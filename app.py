@@ -160,6 +160,7 @@ def main():
 
     selected_category = request.args.get('category', 'All')
 
+
     db.execute('DELETE FROM temp')
     db.commit()
     if selected_category == 'All':
@@ -174,24 +175,27 @@ def main():
             [selected_category]
         )
     elif selected_category == 'preference':
-        preferences = db.execute('SELECT preference FROM preferences WHERE username = (?)',
+        cur = db.execute('SELECT preference FROM preferences WHERE username = (?)',
                                  [session['username']])
-        preferences = preferences.fetchall()
+        preferences = cur.fetchall()
         preferences = [row['preference'] for row in preferences]
+        print(preferences)
         for preference in preferences:
+            # get data for a single preference.
             cur = db.execute(
                 'SELECT id, title, description, location, event_date, event_time, category, organizer '
                 'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
                 [preference]
             )
             s = cur.fetchall()
-            s = [row['preference'] for row in s]
             # add this to another db.
-            db.execute(
-                'INSERT INTO temp VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                [s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]]
-            )
-            db.commit()
+            for row in s:
+                db.execute(
+                    'INSERT INTO temp (id, title, description, location, event_date, event_time,'
+                    'category, organizer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    [row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7]]
+                )
+                db.commit()
 
     # events which conform only to user preferences added to the database 'temp'.
     if selected_category != 'preference':
@@ -199,7 +203,7 @@ def main():
     else:
         cur = db.execute(
             'SELECT id, title, description, location, event_date, event_time, category, organizer '
-            'FROM events ORDER BY event_date ASC;'
+            'FROM temp ORDER BY event_date ASC;'
         )
         events = cur.fetchall()
 

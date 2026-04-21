@@ -14,6 +14,7 @@
     <label for="category">Filters:</label>
     <select name="category" id="category">
       <option value="All" {% if selected_category =='All' %}selected{% endif %}>All</option>
+      <option value="General" {% if selected_category =='General' %}selected{% endif %}>General</option>
       <option value="Academic" {% if selected_category =='Academic' %}selected{% endif %}>Academic</option>
       <option value="Social" {% if selected_category =='Social' %}selected{% endif %}>Social</option>
       <option value="Sports" {% if selected_category =='Sports' %}selected{% endif %}>Sports</option>
@@ -21,7 +22,7 @@
       <option value="Arts & Culture" {% if selected_category =='Arts & Culture' %}selected{% endif %}>Arts & Culture</option>
       <option value="Health & Wellness" {% if selected_category =="Health & Wellness" %}selected{% endif %}>Health & Wellness</option>
       <option value="Club" {% if selected_category =='Club' %}selected{% endif %}>Club</option>
-      <option value="preference" {%if selected_category=='preferences' %}selected{% endif %}>Preferences</option>
+      <option value="preference" {%if selected_category=='preference' %}selected{% endif %}>Preferences</option>
     </select>
     <input type="submit" value="Filter">
   </form>

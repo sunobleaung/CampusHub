@@ -85,24 +85,24 @@
             {% endif %}
           </div>
           <div class="col-2">
-            {% if not pressed['arts&culture'] %}
+            {% if not pressed['arts & culture'] %}
               <form action="{{ url_for('add_preferences') }}" method="GET">
-                <button type="submit" aria-label="Arts & Culture" class="preference" name="preference" value="arts&culture">Arts & Culture</button>
+                <button type="submit" aria-label="Arts & Culture" class="preference" name="preference" value="arts & culture">Arts & Culture</button>
               </form>
             {% else %}
               <form action="{{ url_for('subtract_preferences') }}" method="GET">
-                <button  type="submit" aria-label="Arts & Culture" class="pressed" name="preference" value="arts&culture">Arts & Culture</button>
+                <button  type="submit" aria-label="Arts & Culture" class="pressed" name="preference" value="arts & culture">Arts & Culture</button>
               </form>
             {% endif %}
           </div>
           <div class="col-2">
-            {% if not pressed['health&wellness'] %}
+            {% if not pressed['health & wellness'] %}
               <form action="{{ url_for('add_preferences') }}" method="GET">
-                <button type="submit" aria-label="Health & Wellness" class="preference" name="preference" value="health&wellness">Health & Wellness</button>
+                <button type="submit" aria-label="Health & Wellness" class="preference" name="preference" value="health & wellness">Health & Wellness</button>
               </form>
             {% else %}
               <form action="{{ url_for('subtract_preferences') }}" method="GET">
-                <button  type="submit" aria-label="Health & Wellness" class="pressed" name="preference" value="health&wellness">Health & Wellness</button>
+                <button  type="submit" aria-label="Health & Wellness" class="pressed" name="preference" value="health & wellness">Health & Wellness</button>
               </form>
             {% endif %}
           </div>
@@ -119,8 +119,8 @@
           </div>
         </div>
       </div>
-    <!-- Saved Events -->
-    <label aria-label="Saved Events">RSVPS</label>
+    <!-- RSVPS -->
+    <label aria-label="RSVPS">RSVPS</label>
     <ul class="events">
       {% for event in rsvps %}
         <li aria-label="{{ event['title'] }}">
