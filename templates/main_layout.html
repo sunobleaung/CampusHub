@@ -18,11 +18,11 @@
             <form action="{{ url_for('logout') }}" method="POST">
                 <button type="submit" aria-label="Logout" class="button">Logout</button>
             </form>
-            <form action="{{ url_for('main') }}" method="GET">
-                <button type="submit" aria-label="Main" class="button" disabled>Main</button>
-            </form>
             <form action="{{ url_for('profile') }}" method="POST">
                 <button type="submit" aria-label="Profile" class="button">Profile</button>
+            </form>
+            <form action="{{ url_for('friends') }}" method="POST">
+                <button type="submit" aria-label="Friends" class="button">Friends</button>
             </form>
         </div>
         {% endif %}

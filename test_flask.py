@@ -178,5 +178,6 @@ class Tests(unittest.TestCase):
             ))
             assert rv.status_code == 200
 
+
 if __name__ == "__main__":
     unittest.main()

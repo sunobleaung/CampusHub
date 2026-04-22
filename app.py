@@ -160,7 +160,7 @@ def main():
 
     selected_category = request.args.get('category', 'All')
 
-
+    # Clear temp, the directory for the 'preference' option.
     db.execute('DELETE FROM temp')
     db.commit()
     if selected_category == 'All':
@@ -179,7 +179,6 @@ def main():
                                  [session['username']])
         preferences = cur.fetchall()
         preferences = [row['preference'] for row in preferences]
-        print(preferences)
         for preference in preferences:
             # get data for a single preference.
             cur = db.execute(
@@ -352,6 +351,9 @@ def add_preferences():
         db.commit()
     return redirect(url_for('profile'))
 
+@app.route('/friends', methods=['POST'])
+def friends():
+    return render_template('friends_layout.html')
 
 @app.route('/profile/subtract_preferences', methods=['GET'])
 def subtract_preferences():
