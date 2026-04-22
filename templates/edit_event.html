@@ -9,7 +9,7 @@
 
     <div class="form-group">
       <label for="title">Title</label>
-      <input id="title" name="title" value="{{ event['title'] }}" required>
+      <input id="title" name="title" value="{{ event['title'] }}" maxlength="100" required>
     </div>
 
     <div class="form-group">
@@ -19,13 +19,13 @@
 
     <div class="form-group">
       <label for="location">Location</label>
-      <input id="location" name="location" value="{{ event['location'] }}">
+      <input id="location" name="location" value="{{ event['location'] }}" maxlength="100">
     </div>
 
     <div class="form-row">
       <div class="form-group">
         <label for="event_date">Date</label>
-        <input id="event_date" name="event_date" type="date" value="{{ event['event_date'] }}">
+        <input id="event_date" name="event_date" type="date" value="{{ event['event_date'] }}" min="{{ today }}">
       </div>
       <div class="form-group">
         <label for="event_time">Time</label>
