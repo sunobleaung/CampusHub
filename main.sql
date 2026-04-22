@@ -32,3 +32,17 @@ create table preferences (
     username text not null,
     preference text not null
 );
+
+DROP TABLE if exists temp;
+CREATE TABLE temp (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  description TEXT,
+  location TEXT,
+  event_date TEXT,
+  event_time TEXT,
+  category TEXT DEFAULT 'General',
+  organizer TEXT,
+  created_by TEXT,
+  image TEXT DEFAULT 'default_event.png'
+);

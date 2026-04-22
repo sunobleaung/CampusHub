@@ -1,0 +1,11 @@
+{% extends "friends_layout.html" %}
+
+{% block section %}
+<ul class="events" id="eventsList">
+{% for friend in friends %}
+
+{% else %}
+<li><em>No friends.</em></li>
+{% endfor %}
+</ul>
+{% endblock %}

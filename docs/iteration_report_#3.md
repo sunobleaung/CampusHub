@@ -2,9 +2,11 @@
 
 # What each person was responsible for accomplishing
   ## Noble
-* 
+  - RSO management dashboard
 
   ## Lorenz
+  - Ability to change profile image
+  - Preference Button dynamics
   - 
   ## Kevin
   - The frontend of the application, specifically the profile page, was improved.
@@ -20,16 +22,21 @@
 # What was completed
   ## Noble
   - ### Completed
-    - 
+  - RSO management dashboard
+  - Fix account creation flow
+  - Database no longer re-initialized on every login.
+  - Authentication at login.
   - ### Not finished
-    - 
   - ### Issues
-    - 
   ## Lorenz
   - ### Completed
-    - 
+  - Add ability to change profile image
+  - Add preference button hover features. 
+  - Navbar for /profile is at the top now.
+  - Maybe 5 lines of integration testing
   - ### Not finished
-    - ___
+  - Filter cannot filter by preference
+  - Did not add date, time to profile events.
   - ### Issues
     - ___ 
 
@@ -118,9 +125,9 @@
 
 ## Who will be responsible for which user stories in the coming iteration.
   ### Noble
-  - 
+  -
   ### Lorenz
-  - 
+  - Learned how to submit a form for images/non-textual data
   ### Rokin
   - Add restrictions for username and password (length/format validation)
   - Complete customizable event and profile image features

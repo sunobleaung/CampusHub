@@ -7,17 +7,33 @@
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='profile.css') }}">
   </head>
   <body>
+    <!--navbar-->
+    <div class="nav-right">
+      <ul>
+        <form action="{{ url_for('logout') }}" method="POST">
+          <button type="submit" aria-label="Logout" class="button">Logout</button>
+        </form>
+        <form action="{{ url_for('main') }}" method="GET">
+          <button type="submit" aria-label="Main Page" class="button">Main Page</button>
+        </form>
+        <form action="{{ url_for('friends') }}" method="POST">
+          <button type="submit" aria-label="Friends" class="button">Friends</button>
+        </form>
+      </ul>
+    </div>
     <div class="page">
       <h1 aria-label="Profile">Profile</h1>
       <img src="{{ image }}" width="50px" height="50px" id="profile_image">
       {% for message in get_flashed_messages() %}
         <div class="flash">{{ message }}</div>
       {% endfor %}
-      <form action="{{ url_for('upload_image') }}" method="POST" enctype="multipart/form-data">
-        <label>Change your profile image here.</label>
-        <input type="file" name="image" accept="image/png">
-        <button type="submit">Upload Picture</button>
-      </form>
+      <div>
+        <form action="{{ url_for('upload_image') }}" method="POST" enctype="multipart/form-data">
+          <label>Change your profile image here.</label>
+          <input type="file" name="image" accept="image/png">
+          <button type="submit" id="image_button">Upload File</button>
+        </form>
+      </div>
       <!--My Interests-->
       <label for="flexbox" aria-label="My Interests">My Interests</label>
       <div class="container" id="flexbox">
@@ -69,24 +85,24 @@
             {% endif %}
           </div>
           <div class="col-2">
-            {% if not pressed['arts&culture'] %}
+            {% if not pressed['arts & culture'] %}
               <form action="{{ url_for('add_preferences') }}" method="GET">
-                <button type="submit" aria-label="Arts & Culture" class="preference" name="preference" value="arts&culture">Arts & Culture</button>
+                <button type="submit" aria-label="Arts & Culture" class="preference" name="preference" value="arts & culture">Arts & Culture</button>
               </form>
             {% else %}
               <form action="{{ url_for('subtract_preferences') }}" method="GET">
-                <button  type="submit" aria-label="Arts & Culture" class="pressed" name="preference" value="arts&culture">Arts & Culture</button>
+                <button  type="submit" aria-label="Arts & Culture" class="pressed" name="preference" value="arts & culture">Arts & Culture</button>
               </form>
             {% endif %}
           </div>
           <div class="col-2">
-            {% if not pressed['health&wellness'] %}
+            {% if not pressed['health & wellness'] %}
               <form action="{{ url_for('add_preferences') }}" method="GET">
-                <button type="submit" aria-label="Health & Wellness" class="preference" name="preference" value="health&wellness">Health & Wellness</button>
+                <button type="submit" aria-label="Health & Wellness" class="preference" name="preference" value="health & wellness">Health & Wellness</button>
               </form>
             {% else %}
               <form action="{{ url_for('subtract_preferences') }}" method="GET">
-                <button  type="submit" aria-label="Health & Wellness" class="pressed" name="preference" value="health&wellness">Health & Wellness</button>
+                <button  type="submit" aria-label="Health & Wellness" class="pressed" name="preference" value="health & wellness">Health & Wellness</button>
               </form>
             {% endif %}
           </div>
@@ -103,8 +119,8 @@
           </div>
         </div>
       </div>
-    <!-- Saved Events -->
-    <label aria-label="Saved Events">RSVPS</label>
+    <!-- RSVPS -->
+    <label aria-label="RSVPS">RSVPS</label>
     <ul class="events">
       {% for event in rsvps %}
         <li aria-label="{{ event['title'] }}">
@@ -118,24 +134,6 @@
       {% endfor %}
     </ul>
     </div>
-    <!--Tabs appear on the right side.-->
-    <div class="tabs">
-      <ul>
-        <form action="{{ url_for('logout') }}" method="POST">
-          <button type="submit" aria-label="Logout" class="button">Logout</button>
-        </form>
-        <form action="{{ url_for('main') }}" method="GET">
-          <button type="submit" aria-label="Main Page" class="button">Main Page</button>
-        </form>
-        <form action="{{ url_for('profile') }}" method="POST">
-          <button type="submit" aria-label="Profile" class="button" disabled>Profile</button>
-        </form>
-        {% if session.get('account_type') == 'rso' %}
-          <form action="{{ url_for('add_event') }}" method="GET">
-            <button type="submit" aria-label="Add Event" class="btn-add">Add event</button>
-          </form>
-        {% endif %}
-      </ul>
-    </div>
+
   </body>
 </html>

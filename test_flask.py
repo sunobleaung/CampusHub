@@ -42,6 +42,11 @@ class Tests(unittest.TestCase):
             )
             db.commit()
 
+    def add_preference(self, preference: str):
+        return self.app.get('/profile/add_preferences', data=dict(
+            preference=preference
+        ), follow_redirects=True)
+
     def test_login_page_loads(self):
         rv = self.app.get('/')
         assert b'Enter Username' in rv.data
@@ -74,7 +79,7 @@ class Tests(unittest.TestCase):
         rv = self.app.get('/profile', follow_redirects=True)
         assert b'Profile' in rv.data
         assert b'My Interests' in rv.data
-        assert b'Saved Events' in rv.data
+        assert b'RSVPS' in rv.data
 
     def test_rsvp(self):
         self.create_user('rokin', 'pass123', 'student')
@@ -128,6 +133,51 @@ class Tests(unittest.TestCase):
                 ['lorenz', 'lecture']
             ).fetchone()
             assert row is None
+
+    def test_filter_by_preference(self):
+        self.create_user('lorenz', 'hunter', 'rso')
+        self.login_user('lorenz', 'hunter')
+
+        rv = self.app.get('/profile/add_preferences', query_string=dict(
+            preference='lecture',
+            preference1='social'
+        ), follow_redirects=True)
+
+        assert rv.status_code == 200
+
+        with campus_hub.app.app_context():
+            # an exact copy from the app.py
+            db = campus_hub.get_db()
+            cur = db.execute('SELECT preference FROM preferences WHERE username = (?)',
+                             ['lorenz'])
+            preferences = cur.fetchall()
+            preferences = [row['preference'] for row in preferences]
+            for preference in preferences:
+                # get data for a single preference.
+                cur = db.execute(
+                    'SELECT id, title, description, location, event_date, event_time, category, organizer '
+                    'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
+                    [preference]
+                )
+                s = cur.fetchall()
+                # add this to another db.
+                for row in s:
+                    db.execute(
+                        'INSERT INTO temp (id, title, description, location, event_date, event_time,'
+                        'category, organizer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                        [row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7]]
+                    )
+                    db.commit()
+            cur = db.execute('SELECT * FROM temp WHERE category = (?) AND category = (?)',
+                             ['lecture', 'social'])
+            rows = cur.fetchall()
+            rv = self.app.post('/main', data=dict(
+                events=rows,
+                user_rsvps=[],
+                selected_category='preference'
+            ))
+            assert rv.status_code == 200
+
 
 if __name__ == "__main__":
     unittest.main()

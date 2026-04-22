@@ -160,19 +160,51 @@ def main():
 
     selected_category = request.args.get('category', 'All')
 
+    # Clear temp, the directory for the 'preference' option.
+    db.execute('DELETE FROM temp')
+    db.commit()
     if selected_category == 'All':
         cur = db.execute(
             'SELECT id, title, description, location, event_date, event_time, category, organizer '
             'FROM events ORDER BY event_date ASC;'
         )
-    else:
+    elif selected_category != 'All' and selected_category != 'preference':
         cur = db.execute(
             'SELECT id, title, description, location, event_date, event_time, category, organizer '
             'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
             [selected_category]
         )
+    elif selected_category == 'preference':
+        cur = db.execute('SELECT preference FROM preferences WHERE username = (?)',
+                                 [session['username']])
+        preferences = cur.fetchall()
+        preferences = [row['preference'] for row in preferences]
+        for preference in preferences:
+            # get data for a single preference.
+            cur = db.execute(
+                'SELECT id, title, description, location, event_date, event_time, category, organizer '
+                'FROM events WHERE lower(category) = lower(?) ORDER BY event_date ASC;',
+                [preference]
+            )
+            s = cur.fetchall()
+            # add this to another db.
+            for row in s:
+                db.execute(
+                    'INSERT INTO temp (id, title, description, location, event_date, event_time,'
+                    'category, organizer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    [row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7]]
+                )
+                db.commit()
 
-    events = cur.fetchall()
+    # events which conform only to user preferences added to the database 'temp'.
+    if selected_category != 'preference':
+        events = cur.fetchall()
+    else:
+        cur = db.execute(
+            'SELECT id, title, description, location, event_date, event_time, category, organizer '
+            'FROM temp ORDER BY event_date ASC;'
+        )
+        events = cur.fetchall()
 
     user_rsvps = set()
     # Load current user's RSVP ids so templates can show RSVP state
@@ -319,6 +351,9 @@ def add_preferences():
         db.commit()
     return redirect(url_for('profile'))
 
+@app.route('/friends', methods=['POST'])
+def friends():
+    return render_template('friends_layout.html')
 
 @app.route('/profile/subtract_preferences', methods=['GET'])
 def subtract_preferences():

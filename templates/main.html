@@ -1,4 +1,4 @@
-{% extends "layout.html" %}
+{% extends "main_layout.html" %}
 
 {% block aside %}
 
@@ -20,8 +20,9 @@
       <option value="Sports" {% if selected_category =='Sports' %}selected{% endif %}>Sports</option>
       <option value="Career" {% if selected_category =='Career' %}selected{% endif %}>Career</option>
       <option value="Arts & Culture" {% if selected_category =='Arts & Culture' %}selected{% endif %}>Arts & Culture</option>
-      <option value="Health & Wellness" {% if selected_category =='Health & Wellness' %}selected{% endif %}>Health & Wellness</option>
+      <option value="Health & Wellness" {% if selected_category =="Health & Wellness" %}selected{% endif %}>Health & Wellness</option>
       <option value="Club" {% if selected_category =='Club' %}selected{% endif %}>Club</option>
+      <option value="preference" {%if selected_category=='preference' %}selected{% endif %}>Preferences</option>
     </select>
     <input type="submit" value="Filter">
   </form>
