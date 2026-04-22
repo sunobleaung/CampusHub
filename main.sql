@@ -15,7 +15,7 @@ CREATE TABLE events (
 drop table if exists login;
 create table login (
   id integer primary key autoincrement,
-  username text not null,
+  username text not null unique,
   password text not null,
   account_type text not null
 );
@@ -30,5 +30,6 @@ create table rsvps (
 drop table if exists preferences;
 create table preferences (
     username text not null,
-    preference text not null
+    preference text not null,
+    unique(username, preference)
 );

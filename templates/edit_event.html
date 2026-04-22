@@ -36,15 +36,20 @@
     <div class="form-group">
         <label for="category">Category</label>
         <select id="category" name="category">
-          <option value="General">General</option>
-          <option value="Academic">Academic</option>
-          <option value="Social">Social</option>
-          <option value="Sports">Sports</option>
-          <option value="Career">Career</option>
-          <option value="Arts & Culture">Arts & Culture</option>
-          <option value="Health & Wellness">Health & Wellness</option>
-          <option value="Club">Club</option>
+          <option value="General" {% if event['category'] == 'General' %}selected{% endif %}>General</option>
+          <option value="Academic" {% if event['category'] == 'Academic' %}selected{% endif %}>Academic</option>
+          <option value="Social" {% if event['category'] == 'Social' %}selected{% endif %}>Social</option>
+          <option value="Sports" {% if event['category'] == 'Sports' %}selected{% endif %}>Sports</option>
+          <option value="Career" {% if event['category'] == 'Career' %}selected{% endif %}>Career</option>
+          <option value="Arts & Culture" {% if event['category'] == 'Arts & Culture' %}selected{% endif %}>Arts & Culture</option>
+          <option value="Health & Wellness" {% if event['category'] == 'Health & Wellness' %}selected{% endif %}>Health & Wellness</option>
+          <option value="Club" {% if event['category'] == 'Club' %}selected{% endif %}>Club</option>
         </select>
+    </div>
+
+    <div class="form-group">
+      <label for="organizer">Organizer</label>
+      <input id="organizer" name="organizer" value="{{ event['organizer'] }}" maxlength="100">
     </div>
 
     <div class="form-actions">

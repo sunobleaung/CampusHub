@@ -23,7 +23,7 @@
     <div class="row-2">
       <div class="form-field">
         <label for="event_date">Date *</label>
-        <input type="date" id="event_date" name="event_date" required>
+        <input type="date" id="event_date" name="event_date" min="{{ today }}" required>
       </div>
       <div class="form-field">
         <label for="event_time">Time</label>
