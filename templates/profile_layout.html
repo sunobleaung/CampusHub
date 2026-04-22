@@ -24,33 +24,33 @@
         <div class="row">
           <div class="col-2">
             {% if not pressed['academic'] %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('add_preferences') }}" method="POST">
                 <button type="submit" aria-label="Academic" class="preference" name="preference" value="academic">Academic</button>
               </form>
             {% else %}
-              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="POST">
                 <button  type="submit" aria-label="Academic" class="pressed" name="preference" value="academic">Academic</button>
               </form>
             {% endif %}
           </div>
           <div class="col-2">
             {% if not pressed['social'] %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('add_preferences') }}" method="POST">
                 <button type="submit" aria-label="Social" class="preference" name="preference" value="social">Social</button>
               </form>
             {% else %}
-              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="POST">
                 <button  type="submit" aria-label="Social" class="pressed" name="preference" value="social">Social</button>
               </form>
             {% endif %}
           </div>
           <div class="col-2">
             {% if not pressed['sports'] %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('add_preferences') }}" method="POST">
                 <button type="submit" aria-label="Sports" class="preference" name="preference" value="sports">Sports</button>
               </form>
             {% else %}
-              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="POST">
                 <button  type="submit" aria-label="Sports" class="pressed" name="preference" value="sports">Sports</button>
               </form>
             {% endif %}
@@ -59,44 +59,44 @@
         <div class="row">
           <div class="col-2">
             {% if not pressed['career'] %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('add_preferences') }}" method="POST">
                 <button type="submit" aria-label="Career" class="preference" name="preference" value="career">Career</button>
               </form>
             {% else %}
-              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="POST">
                 <button  type="submit" aria-label="Career" class="pressed" name="preference" value="career">Career</button>
               </form>
             {% endif %}
           </div>
           <div class="col-2">
             {% if not pressed['arts&culture'] %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('add_preferences') }}" method="POST">
                 <button type="submit" aria-label="Arts & Culture" class="preference" name="preference" value="arts&culture">Arts & Culture</button>
               </form>
             {% else %}
-              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="POST">
                 <button  type="submit" aria-label="Arts & Culture" class="pressed" name="preference" value="arts&culture">Arts & Culture</button>
               </form>
             {% endif %}
           </div>
           <div class="col-2">
             {% if not pressed['health&wellness'] %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('add_preferences') }}" method="POST">
                 <button type="submit" aria-label="Health & Wellness" class="preference" name="preference" value="health&wellness">Health & Wellness</button>
               </form>
             {% else %}
-              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="POST">
                 <button  type="submit" aria-label="Health & Wellness" class="pressed" name="preference" value="health&wellness">Health & Wellness</button>
               </form>
             {% endif %}
           </div>
           <div class="col-2">
             {% if not pressed['club'] %}
-              <form action="{{ url_for('add_preferences') }}" method="GET">
+              <form action="{{ url_for('add_preferences') }}" method="POST">
                 <button type="submit" aria-label="Club" class="preference" name="preference" value="club">Club</button>
               </form>
             {% else %}
-              <form action="{{ url_for('subtract_preferences') }}" method="GET">
+              <form action="{{ url_for('subtract_preferences') }}" method="POST">
                 <button type="submit" aria-label="Club" class="pressed" name="preference" value="club">Club</button>
               </form>
             {% endif %}
@@ -110,7 +110,16 @@
         <li aria-label="{{ event['title'] }}">
           <h2 aria-label="{{ event['title'] }}">{{ event['title'] }}</h2>
           {% if event['description'] %}
-            <p>{{ event['description']|safe }}</p>
+            <p>{{ event['description'] }}</p>
+          {% endif %}
+          {% if event['event_date'] %}
+            <p>{{ event['event_date'] }}{% if event['event_time'] %} · {{ event['event_time'] }}{% endif %}</p>
+          {% endif %}
+          {% if event['location'] %}
+            <p>{{ event['location'] }}</p>
+          {% endif %}
+          {% if event['category'] %}
+            <p>Category: {{ event['category'] }}</p>
           {% endif %}
         </li>
       {% else %}
