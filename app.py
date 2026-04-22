@@ -339,9 +339,17 @@ def profile():
     cur = db.execute('SELECT preference FROM preferences WHERE username = (?)', [session['username']])
     preferences = cur.fetchall()
     preferences: list = [row['preference'] for row in preferences]
-    pressed: dict = {}
+    pressed: dict = {'academic': False,
+                     'social': False,
+                     'sports': False,
+                     'career': False,
+                     'arts&culture': False,
+                     'health&wellness': False,
+                     'club': False
+                     }
     for button in preferences:
-        pressed[button] = True
+        if button in pressed:
+            pressed[button] = True
     return render_template('profile_layout.html', rsvps=rsvps, image=get_image(), pressed=pressed)
 
 @app.route('/profile/add_preferences', methods=['POST'])
