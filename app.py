@@ -13,7 +13,7 @@
 import os
 from sqlite3 import dbapi2 as sqlite3
 from flask import Flask, request, g, redirect, url_for, render_template, flash, session
-from flask_session import Session
+# from flask_session import Session
 from datetime import date
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
@@ -57,9 +57,9 @@ app.config.update(dict(
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=os.environ.get('FLASK_ENV') == 'production',
 ))
-app.config.from_envvar('FLASKR_SETTINGS', silent=True)
-os.makedirs(app.config['SESSION_FILE_DIR'], exist_ok=True)
-Session(app)
+# app.config.from_envvar('FLASKR_SETTINGS', silent=True)
+# os.makedirs(app.config['SESSION_FILE_DIR'], exist_ok=True)
+# Session(app)
 
 def connect_db():
     """Connects to the specific database."""
@@ -598,3 +598,14 @@ def delete_event(event_id):
     db.commit()
     flash('Event deleted.')
     return redirect(url_for('main'))
+
+# Citations: https://medium.com/innovation-incubator/flask-before-and-after-request-decorators-e639b06c2128
+@app.before_request
+def delete_past_events():
+    db = get_db()
+    db.execute(
+        "DELETE FROM rsvps WHERE event_id IN"
+        "(SELECT id FROM events WHERE event_date < date('now'));"
+    )
+    db.execute("DELETE FROM events WHERE event_date < date('now');")
+    db.commit()
